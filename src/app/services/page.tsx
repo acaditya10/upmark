@@ -1,7 +1,7 @@
 import { Metadata } from "next";
 import { CapabilityMap } from "@/components/interactive-diagram";
 import { ContactForm } from "@/components/forms/ContactForm";
-import { getSiteSettings, getServices } from "@/lib/firestore";
+import { getServerSiteSettings, getServerServices } from "@/lib/firestore-server";
 
 export const metadata: Metadata = {
   title: "Services | Upmark — Full-Stack Marketing Services",
@@ -10,8 +10,8 @@ export const metadata: Metadata = {
 
 export default async function ServicesPage() {
   const [rawServices, settings] = await Promise.all([
-    getServices(),
-    getSiteSettings(),
+    getServerServices(),
+    getServerSiteSettings(),
   ]);
 
   const vis = settings?.visibility ?? {};
@@ -35,10 +35,10 @@ export default async function ServicesPage() {
   if (!pageVisible) return null;
 
   return (
-    <div className="pt-24 sm:pt-32">
+    <div className="pt-6 sm:pt-10">
       <section className="container mx-auto px-4 sm:px-6 relative z-10">
         {headerVisible && (
-        <div className="mb-12 sm:mb-20">
+        <div className="mb-8 sm:mb-12">
           <span className="text-secondary-surface-dark font-extrabold tracking-[0.2em] uppercase text-xl mb-3">
             WHAT WE DO
           </span>
@@ -53,13 +53,13 @@ export default async function ServicesPage() {
 
         {mapVisible && <CapabilityMap services={services} />}
 
-        <div className="h-16 sm:h-24" />
+        <div className="h-8 sm:h-12" />
       </section>
 
       {/* Contact Section — flush, no gaps */}
       {ctaVisible && (
       <section id="contact" className="bg-accent-blue scroll-mt-32 overflow-hidden">
-        <div className="container mx-auto px-4 sm:px-6 py-10 sm:py-24 md:py-32">
+        <div className="container mx-auto px-4 sm:px-6 py-8 sm:py-16 md:py-20">
           <div className="flex flex-col lg:flex-row gap-6 sm:gap-12 lg:gap-16 items-start">
             {/* Left: Heading */}
             <div className="lg:w-1/2 flex flex-col items-start min-w-0 self-center">

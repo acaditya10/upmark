@@ -5,22 +5,15 @@ import { motion } from "framer-motion";
 import { Rocket } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { useState, useEffect } from "react";
-import { getSiteSettings } from "@/lib/firestore";
+import { useSettings } from "@/contexts/SettingsContext";
 import { useIdle } from "@/contexts/IdleContext";
 
 export const FloatingCTA = () => {
   const pathname = usePathname();
   const { isIdle, isHeroVisible } = useIdle();
-  const [showContact, setShowContact] = useState(true);
+  const settings = useSettings();
+  const showContact = settings?.visibility?.contact ?? true;
   const [footerVisible, setFooterVisible] = useState(false);
-
-  useEffect(() => {
-    getSiteSettings().then(data => {
-      if (data?.visibility && data.visibility.contact !== undefined) {
-        setShowContact(data.visibility.contact);
-      }
-    }).catch(console.error);
-  }, []);
 
   useEffect(() => {
     const check = () => {

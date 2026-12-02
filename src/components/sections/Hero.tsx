@@ -66,11 +66,6 @@ export const Hero = ({ videoUrl }: HeroProps) => {
         {/* Aspect ratio: taller on mobile, wider on desktop */}
         <div className="relative w-full aspect-[16/9] sm:aspect-[21/9]">
           <div className="absolute inset-0 z-0 bg-contrast-bg overflow-hidden">
-            {/* Ambient glow */}
-            <div className="absolute inset-0 opacity-30 mix-blend-screen pointer-events-none">
-              <div className="absolute -top-[20%] -left-[10%] w-[50%] h-[50%] rounded-full bg-accent-blue/15 blur-[80px]" />
-              <div className="absolute top-[30%] -right-[10%] w-[40%] h-[60%] rounded-full bg-accent-gold/8 blur-[100px]" />
-            </div>
             <video
               ref={videoRef}
               key={currentVideoUrl}
@@ -86,6 +81,11 @@ export const Hero = ({ videoUrl }: HeroProps) => {
             >
               {currentVideoUrl ? <source src={currentVideoUrl} type="video/mp4" /> : null}
             </video>
+            {/* Ambient glow — on top of the video */}
+            <div className="absolute inset-0 opacity-30 mix-blend-screen pointer-events-none">
+              <div className="absolute -top-[20%] -left-[10%] w-[50%] h-[50%] rounded-full bg-accent-blue/15 blur-[80px]" />
+              <div className="absolute top-[30%] -right-[10%] w-[40%] h-[60%] rounded-full bg-accent-gold/8 blur-[100px]" />
+            </div>
           </div>
         </div>
       </div>

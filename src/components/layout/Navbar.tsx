@@ -6,26 +6,18 @@ import { usePathname } from "next/navigation";
 import { useState, useEffect, useRef } from "react";
 import { Menu, X } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
-import { getSiteSettings } from "@/lib/firestore";
+import { useSettings } from "@/contexts/SettingsContext";
 
 export const Navbar = () => {
   const [isOpen, setIsOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [hidden, setHidden] = useState(false);
   const lastScrollY = useRef(0);
-
-  const [logoUrl, setLogoUrl] = useState("https://pub-a71a6003788f4fc991bb79126b750fc0.r2.dev/uploads/e964a5b7-b0e4-40c4-9d06-c02c79401a2f-UpmarkLogoRGB-07Transparent.png");
-  const [settingsLoaded, setSettingsLoaded] = useState(false);
   const pathname = usePathname();
 
-  const [visibility, setVisibility] = useState<Record<string, boolean>>({});
-
-  useEffect(() => {
-    getSiteSettings().then(data => {
-      setLogoUrl(data?.navbarLogoV3 || data?.editorialLogoUrl || "https://pub-a71a6003788f4fc991bb79126b750fc0.r2.dev/uploads/e964a5b7-b0e4-40c4-9d06-c02c79401a2f-UpmarkLogoRGB-07Transparent.png");
-      if (data?.visibility) setVisibility(data.visibility as Record<string, boolean>);
-    }).catch(console.error).finally(() => setSettingsLoaded(true));
-  }, []);
+  const settings = useSettings();
+  const logoUrl = settings?.navbarLogoV3 || settings?.editorialLogoUrl || "https://pub-a71a6003788f4fc991bb79126b750fc0.r2.dev/uploads/e964a5b7-b0e4-40c4-9d06-c02c79401a2f-UpmarkLogoRGB-07Transparent.png";
+  const visibility = (settings?.visibility ?? {}) as Record<string, boolean>;
 
   const show = (key: string) => visibility[key] ?? true;
 
@@ -69,7 +61,7 @@ export const Navbar = () => {
   }, [pathname]);
 
   return (
-    <header className={`fixed top-0 w-full z-50 transition-all duration-300 ${settingsLoaded ? "opacity-100" : "opacity-0"} ${hidden ? "-translate-y-full" : "translate-y-0"}`}>
+    <header className={`fixed top-0 w-full z-50 transition-all duration-300 ${hidden ? "-translate-y-full" : "translate-y-0"}`}>
       <motion.div
         initial={{ y: -50, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}

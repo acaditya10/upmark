@@ -124,10 +124,13 @@ export const TestimonialsCarousel = ({
       ? testimonials
       : DEFAULT_TESTIMONIALS;
   const displayTestimonials = allTestimonials.slice(0, maxItems);
+  // Duplicate slides when there are too few for loop mode to work properly
+  const minSlidesForLoop = 5;
   const swiperTestimonials =
-    displayTestimonials.length > 0 && displayTestimonials.length < 5
+    displayTestimonials.length > 0 && displayTestimonials.length < minSlidesForLoop
       ? [...displayTestimonials, ...displayTestimonials]
       : displayTestimonials;
+  const enableLoop = swiperTestimonials.length >= minSlidesForLoop;
 
   const [selectedTestimonial, setSelectedTestimonial] =
     useState<Testimonial | null>(null);
@@ -178,7 +181,7 @@ export const TestimonialsCarousel = ({
           spaceBetween={20}
           slidesPerView={1}
           centeredSlides={true}
-          loop={true}
+          loop={enableLoop}
           speed={800}
           autoplay={{
             delay: 5000,

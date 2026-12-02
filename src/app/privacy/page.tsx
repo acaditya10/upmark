@@ -1,6 +1,6 @@
 import { Metadata } from "next";
 import Link from "next/link";
-import { getSiteSettings } from "@/lib/firestore";
+import { getServerSiteSettings } from "@/lib/firestore-server";
 import type { LegalPageSection } from "@/types";
 
 export const metadata: Metadata = {
@@ -51,7 +51,7 @@ function renderBold(text: string) {
 }
 
 export default async function PrivacyPolicyPage() {
-  const settings = await getSiteSettings();
+  const settings = await getServerSiteSettings();
   const email = settings?.contactEmail || "hello@upmark.co";
   const phone = settings?.contactPhone || "+91 98765 43210";
   const address = settings?.contactAddress || "WeWork, BKC, Mumbai 400051, India";

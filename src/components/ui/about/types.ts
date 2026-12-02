@@ -4,6 +4,4 @@ export interface StoryLayoutProps {
   subtitle: string;
   descriptionHtml: string;
   imageUrl: string;
-  showServices: boolean;
-  showContact: boolean;
 }

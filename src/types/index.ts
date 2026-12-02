@@ -169,14 +169,6 @@ export interface TeamMember {
   cardOverlayText?: string;
 }
 
-export interface Investor {
-  name: string;
-  specialty: string;
-  description: string;
-  imageUrl?: string;
-  cardOverlayText?: string;
-}
-
 export interface PageVisibility {
   // Page-level
   home?: boolean;
@@ -209,7 +201,6 @@ export interface PageVisibility {
   // About sections
   about?: boolean;
   aboutTeam?: boolean;
-  aboutInvestors?: boolean;
 }
 
 export interface SiteSettings {
@@ -271,16 +262,9 @@ export interface SiteSettings {
   aboutTitle?: string;
   aboutSubtitle?: string;
   aboutDescription?: string;
-  teamEyebrow?: string;
-  teamTitle?: string;
-  teamDescription?: string;
-  investorsEyebrow?: string;
-  investorsTitle?: string;
-  investorsDescription?: string;
   ctaTitle?: string;
   ctaDescription?: string;
   teamMembers?: TeamMember[];
-  investors?: Investor[];
   // Legal pages
   privacyContent?: LegalPage;
   termsContent?: LegalPage;

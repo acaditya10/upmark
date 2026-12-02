@@ -2,6 +2,9 @@
 @import "swiper/css";
 @import "swiper/css/navigation";
 @import "swiper/css/pagination";
+/* Note: Swiper CSS is imported globally because it's used by TestimonialsCarousel,
+   PortfolioPreview, and HorizontalCarousel on different pages. Moving to per-component
+   imports would require adding imports to each file separately. */
 
 :root {
   /* v3: Hospitality Theme — Warm Ivory, Rich Black, Signal Yellow */

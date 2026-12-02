@@ -3,7 +3,7 @@
 import { useState, useEffect, useCallback } from "react";
 import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
-import { X, Users } from "lucide-react";
+import { X, Users, ChevronLeft, ChevronRight } from "lucide-react";
 
 interface AboutCardItem {
   name: string;
@@ -13,14 +13,20 @@ interface AboutCardItem {
   cardOverlayText?: string;
 }
 
-interface AboutCardGridProps {
+interface TeamCarouselProps {
   items: AboutCardItem[];
   accentColor: "blue" | "gold";
 }
 
-export function AboutCardGrid({ items, accentColor }: AboutCardGridProps) {
+const VISIBLE_COUNT = 2;
+
+export function TeamCarousel({ items, accentColor }: TeamCarouselProps) {
   const [selected, setSelected] = useState<AboutCardItem | null>(null);
   const [modalOpen, setModalOpen] = useState(false);
+  const [startIndex, setStartIndex] = useState(0);
+
+  const maxStart = Math.max(0, items.length - VISIBLE_COUNT);
+  const showArrows = items.length > VISIBLE_COUNT;
 
   const openModal = (item: AboutCardItem) => {
     setSelected(item);
@@ -31,18 +37,44 @@ export function AboutCardGrid({ items, accentColor }: AboutCardGridProps) {
     setModalOpen(false);
   };
 
+  const visibleItems = items.slice(startIndex, startIndex + VISIBLE_COUNT);
+
   return (
     <>
-      <div className="flex flex-wrap justify-center gap-4 sm:gap-6 max-w-5xl mx-auto">
-        {items.map((item, i) => (
-          <div key={i} className="w-[calc(50%-0.5rem)] sm:w-[calc(50%-1rem)] lg:w-[calc(33.333%-1rem)] max-w-[280px] lg:max-w-[340px]">
+      <div className="w-full">
+        <div className="grid grid-cols-2 gap-4">
+          {visibleItems.map((item, i) => (
             <AboutCard
+              key={startIndex + i}
               item={item}
               onClick={() => openModal(item)}
               accentColor={accentColor}
             />
+          ))}
+        </div>
+
+        {showArrows && (
+          <div className="flex items-center justify-center gap-3 mt-5">
+            <button
+              type="button"
+              onClick={() => setStartIndex((i) => Math.max(0, i - 1))}
+              disabled={startIndex === 0}
+              aria-label="Previous team members"
+              className="w-10 h-10 rounded-full border border-white/20 text-white/70 hover:text-white hover:border-white/50 disabled:opacity-30 disabled:cursor-not-allowed transition-colors flex items-center justify-center"
+            >
+              <ChevronLeft size={18} />
+            </button>
+            <button
+              type="button"
+              onClick={() => setStartIndex((i) => Math.min(maxStart, i + 1))}
+              disabled={startIndex >= maxStart}
+              aria-label="Next team members"
+              className="w-10 h-10 rounded-full border border-white/20 text-white/70 hover:text-white hover:border-white/50 disabled:opacity-30 disabled:cursor-not-allowed transition-colors flex items-center justify-center"
+            >
+              <ChevronRight size={18} />
+            </button>
           </div>
-        ))}
+        )}
       </div>
 
       <AboutDetailModal

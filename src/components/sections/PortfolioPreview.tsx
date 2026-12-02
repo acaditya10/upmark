@@ -1,11 +1,9 @@
 "use client";
 
-import { useState, useEffect } from "react";
 import Link from "next/link";
 import { ArrowUpRight, ChevronLeft, ChevronRight } from "lucide-react";
 import { Swiper, SwiperSlide } from "swiper/react";
 import { Navigation } from "swiper/modules";
-import { getWorkItems } from "@/lib/firestore";
 import type { WorkItem } from "@/types";
 
 const GRADIENT_HOVER_MAP: Record<string, string> = {
@@ -36,27 +34,18 @@ function shuffleArray<T>(array: T[]): T[] {
   return shuffled;
 }
 
-export function PortfolioPreview() {
-  const [items, setItems] = useState<WorkItem[]>([]);
-
-  useEffect(() => {
-    getWorkItems()
-      .then((all) => {
-        const published = all.filter(
-          (w) =>
-            w.published &&
-            ["Studies", "Portfolio", "Success Stories", "Client Testimonials"].includes(w.category)
-        );
-        if (published.length > 0) {
-          setItems(shuffleArray(published));
-        } else {
-          setItems(shuffleArray(FALLBACK_ITEMS));
-        }
-      })
-      .catch(() => {
-        setItems(shuffleArray(FALLBACK_ITEMS));
-      });
-  }, []);
+export function PortfolioPreview({ workItems }: { workItems?: WorkItem[] }) {
+  const items = (() => {
+    if (workItems && workItems.length > 0) {
+      const published = workItems.filter(
+        (w) =>
+          w.published &&
+          ["Studies", "Portfolio", "Success Stories", "Client Testimonials"].includes(w.category)
+      );
+      if (published.length > 0) return shuffleArray(published);
+    }
+    return shuffleArray(FALLBACK_ITEMS);
+  })();
 
   if (items.length === 0) return null;
 
@@ -105,7 +94,7 @@ export function PortfolioPreview() {
           modules={[Navigation]}
           spaceBetween={12}
           slidesPerView={2}
-          loop={items.length > 2}
+          loop={items.length >= 4}
           speed={600}
           navigation={{
             prevEl: "#portfolio-prev",

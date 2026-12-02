@@ -2,9 +2,10 @@ import type { Metadata } from "next";
 import { Poppins, Inter } from "next/font/google";
 import "./globals.css";
 import { LayoutShell } from "@/components/layout/LayoutShell";
-import { getSiteSettings } from "@/lib/firestore";
+import { getServerSiteSettings, getServerServices } from "@/lib/firestore-server";
+import { SettingsProvider } from "@/contexts/SettingsContext";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 300;
 
 const poppins = Poppins({
   subsets: ["latin"],
@@ -24,7 +25,7 @@ export async function generateMetadata(): Promise<Metadata> {
   let ogImageUrl = "/images/og-image.png";
   let faviconUrl = "/favicon.ico";
   try {
-    const settings = await getSiteSettings();
+    const settings = await getServerSiteSettings();
     if (settings?.globalOgImageUrl) ogImageUrl = settings.globalOgImageUrl;
     if (settings?.faviconV3) faviconUrl = settings.faviconV3;
   } catch (error) {
@@ -75,12 +76,17 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const settings = await getSiteSettings();
+  const [settings, services] = await Promise.all([
+    getServerSiteSettings(),
+    getServerServices(),
+  ]);
 
   return (
     <html lang="en" className="overflow-x-clip">
       <body className={`${poppins.variable} ${inter.variable} min-h-screen flex flex-col overflow-x-clip`}>
-        <LayoutShell>{children}</LayoutShell>
+        <SettingsProvider settings={settings} services={services}>
+          <LayoutShell>{children}</LayoutShell>
+        </SettingsProvider>
       </body>
     </html>
   );

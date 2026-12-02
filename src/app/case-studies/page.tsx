@@ -1,7 +1,7 @@
 import { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import { getSiteSettings } from "@/lib/firestore";
+import { getServerSiteSettings } from "@/lib/firestore-server";
 
 export const metadata: Metadata = {
   title: "Case Studies | Upmark — Real Results, Real Growth",
@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 };
 
 export default async function CaseStudiesPage() {
-  const settings = await getSiteSettings();
+  const settings = await getServerSiteSettings();
   const vis = settings?.visibility ?? {};
   const show = (key: string) => vis[key as keyof typeof vis] ?? true;
 

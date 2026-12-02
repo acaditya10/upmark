@@ -1,9 +1,8 @@
 import { Hero } from "@/components/sections/Hero";
-import { PlaySquare, CheckCircle2, ArrowRight, Send } from "lucide-react";
-import * as LucideIcons from "lucide-react";
+import { PlaySquare, CheckCircle2, ArrowRight } from "lucide-react";
+import { DynamicIcon } from "@/components/ui/DynamicIcon";
 import Link from "next/link";
-import Image from "next/image";
-import { getSiteSettings, getFeaturedTestimonials, getServices } from "@/lib/firestore";
+import { getServerSiteSettings, getServerFeaturedTestimonials, getServerServices, getServerWorkItems } from "@/lib/firestore-server";
 import { TestimonialsCarousel } from "@/components/sections/TestimonialsCarousel";
 import { BrandCarousel } from "@/components/sections/BrandCarousel";
 import { ProcessOrbital } from "@/components/interactive-diagram";
@@ -43,21 +42,12 @@ const DEFAULT_BRANDS = [
 ];
 
 export default async function Home() {
-  const [settings, testimonials, rawServices] = await Promise.all([
-    getSiteSettings(),
-    getFeaturedTestimonials(),
-    getServices(),
+  const [settings, testimonials, rawServices, workItems] = await Promise.all([
+    getServerSiteSettings(),
+    getServerFeaturedTestimonials(),
+    getServerServices(),
+    getServerWorkItems(),
   ]);
-
-  const serializedTestimonials = testimonials.map((t) => ({
-    ...t,
-    createdAt: t.createdAt && typeof t.createdAt === "object" && "toDate" in t.createdAt
-      ? t.createdAt.toDate().toISOString()
-      : t.createdAt,
-    updatedAt: t.updatedAt && typeof t.updatedAt === "object" && "toDate" in t.updatedAt
-      ? t.updatedAt.toDate().toISOString()
-      : t.updatedAt,
-  }));
 
   const featuredServiceIds = settings?.featuredServiceIds;
   const featuredServices = (featuredServiceIds?.length
@@ -65,9 +55,8 @@ export default async function Home() {
         .map((id) => rawServices.find((s) => s.id === id))
         .filter(Boolean)
     : rawServices.sort((a, b) => (a.order || 0) - (b.order || 0)).slice(0, 4)
-  ).map((s, i) => {
-    const IconComponent = s!.icon_name ? (LucideIcons as any)[s!.icon_name] : null;
-    return { ...s!, icon: IconComponent };
+  ).map((s) => {
+    return { ...s! };
   });
 
   const vis = settings?.visibility ?? {};
@@ -148,7 +137,7 @@ export default async function Home() {
               <Link key={s.id || i} href={`/services#${s.id}`} className={`group p-4 sm:p-6 min-h-[140px] sm:min-h-[200px] rounded-sm border border-primary-text/8 transition-all duration-300 relative overflow-hidden flex flex-col justify-between ${i % 2 === 0 ? 'bg-secondary-surface hover:bg-accent-blue' : 'bg-primary-bg hover:bg-accent-blue'}`}>
                 <div className="relative z-10">
                   <div className="mb-3 sm:mb-4">
-                    {s.icon && <s.icon size={32} strokeWidth={1.5} />}
+                    {s.icon_name && <DynamicIcon name={s.icon_name} size={32} strokeWidth={1.5} />}
                   </div>
                   <h3 className="text-xs sm:text-sm font-bold font-heading text-primary-text uppercase tracking-wider mb-1 sm:mb-1.5">{s.title}</h3>
                   <p className="text-muted-text text-[12px] sm:text-[13px] font-light leading-relaxed line-clamp-2 sm:line-clamp-3">{s.description}</p>
@@ -232,12 +221,12 @@ export default async function Home() {
       )}
 
       {/* Portfolio Preview */}
-      {portfolioPreviewVisible && <PortfolioPreview />}
+      {portfolioPreviewVisible && <PortfolioPreview workItems={workItems} />}
 
       {/* Testimonials Carousel */}
       {testimonialsVisible && (
         <div className="bg-[#0A0A0A] w-full">
-          <TestimonialsCarousel testimonials={serializedTestimonials} section={settings?.testimonialsSection} lightText />
+          <TestimonialsCarousel testimonials={testimonials} section={settings?.testimonialsSection} lightText />
         </div>
       )}
 

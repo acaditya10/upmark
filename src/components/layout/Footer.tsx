@@ -2,9 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useState } from "react";
-import { getServices, getSiteSettings } from "@/lib/firestore";
-import type { Service, SiteSettings } from "@/types";
+import { useSettings, useServices } from "@/contexts/SettingsContext";
 const TwitterIcon = ({ size }: { size: number }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
     <path d="M22 4s-.7 2.1-2 3.4c1.6 10-9.4 17.3-18 11.6 2.2.1 4.4-.6 6-2C3 15.5.5 9.6 3 5c2.2 2.6 5.6 4.1 9 4-.9-4.2 4-6.6 7-3.8 1.1 0 3-1.2 3-1.2z" />
@@ -30,20 +28,8 @@ const InstagramIcon = ({ size }: { size: number }) => (
 const marqueeText = "Content. Strategy. Momentum. ";
 
 export const Footer = () => {
-  const [services, setServices] = useState<Service[]>([]);
-  const [settings, setSettings] = useState<SiteSettings | null>(null);
-
-  useEffect(() => {
-    Promise.all([
-      getServices(),
-      getSiteSettings(),
-    ])
-      .then(([servicesData, settingsData]) => {
-        setServices(servicesData.sort((a, b) => (a.order || 0) - (b.order || 0)));
-        setSettings(settingsData);
-      })
-      .catch(console.error);
-  }, []);
+  const settings = useSettings();
+  const services = useServices();
 
   const show = (key: string) => settings?.visibility?.[key as keyof typeof settings.visibility] ?? true;
 

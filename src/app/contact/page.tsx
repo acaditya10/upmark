@@ -1,6 +1,6 @@
 import { ContactForm } from "@/components/forms/ContactForm";
 import { Metadata } from "next";
-import { getSiteSettings } from "@/lib/firestore";
+import { getServerSiteSettings } from "@/lib/firestore-server";
 import { Mail, Phone, MapPin } from "lucide-react";
 
 export const metadata: Metadata = {
@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 };
 
 export default async function ContactPage() {
-   const settings = await getSiteSettings();
+   const settings = await getServerSiteSettings();
 
    const vis = settings?.visibility ?? {};
    const show = (key: string) => vis[key as keyof typeof vis] ?? true;

@@ -4,8 +4,8 @@ import Image from "next/image";
 import React, { useState, useEffect, useRef, useCallback } from "react";
 import { ArrowRight } from "lucide-react";
 import Link from "next/link";
-import * as LucideIcons from "lucide-react";
-import { getSiteSettings } from "@/lib/firestore";
+import { DynamicIcon } from "@/components/ui/DynamicIcon";
+import { useSettings } from "@/contexts/SettingsContext";
 import type { Service } from "@/types";
 import { useMobileAutoplayPause } from "./useMobileAutoplayPause";
 
@@ -13,13 +13,10 @@ export function CapabilityMap({ services = [] }: { services?: Service[] }) {
   const data = services.length > 0 ? services : [];
 
   const [activeId, setActiveId] = useState(data[0]?.id || "");
-  const [logoUrl, setLogoUrl] = useState("https://pub-a71a6003788f4fc991bb79126b750fc0.r2.dev/uploads/e964a5b7-b0e4-40c4-9d06-c02c79401a2f-UpmarkLogoRGB-07Transparent.png");
+  const settings = useSettings();
+  const logoUrl = settings?.navbarLogoV3 || settings?.editorialLogoUrl || "https://pub-a71a6003788f4fc991bb79126b750fc0.r2.dev/uploads/e964a5b7-b0e4-40c4-9d06-c02c79401a2f-UpmarkLogoRGB-07Transparent.png";
 
   useEffect(() => {
-    getSiteSettings().then(data => {
-      setLogoUrl(data?.navbarLogoV3 || data?.editorialLogoUrl || "https://pub-a71a6003788f4fc991bb79126b750fc0.r2.dev/uploads/e964a5b7-b0e4-40c4-9d06-c02c79401a2f-UpmarkLogoRGB-07Transparent.png");
-    }).catch(console.error);
-
     const handleHashChange = () => {
       const hash = window.location.hash.replace('#', '');
       if (hash && data.some(s => s.id === hash)) {
@@ -186,7 +183,7 @@ export function CapabilityMap({ services = [] }: { services?: Service[] }) {
           {/* Nodes — plain buttons with CSS hover */}
           {data.map((svc, i) => {
             const isActive = svc.id === activeId;
-            const IconComponent = (svc.icon_name && (LucideIcons as any)[svc.icon_name]) || LucideIcons.Check;
+            const iconName = svc.icon_name || "Check";
 
             return (
               <div
@@ -213,7 +210,8 @@ export function CapabilityMap({ services = [] }: { services?: Service[] }) {
                       className={`w-7 h-7 lg:w-10 lg:h-10 object-contain transition-all duration-300 ${isActive ? "opacity-100 grayscale" : "opacity-70 grayscale"}`}
                     />
                   ) : (
-                    <IconComponent
+                    <DynamicIcon
+                      name={iconName}
                       size={24}
                       className={`transition-colors duration-300 ${isActive ? "text-accent-gold" : "text-black/70"}`}
                     />

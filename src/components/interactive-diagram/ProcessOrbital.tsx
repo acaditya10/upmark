@@ -6,7 +6,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { Lightbulb, Target, PenTool, Rocket, Settings, TrendingUp } from "lucide-react";
 import { PROCESS_DATA } from "./services-data";
-import { getSiteSettings } from "@/lib/firestore";
+import { useSettings } from "@/contexts/SettingsContext";
 import { useMobileAutoplayPause } from "./useMobileAutoplayPause";
 
 const DEFAULT_ICONS = [Lightbulb, Target, PenTool, Rocket, Settings, TrendingUp];
@@ -47,18 +47,10 @@ export function ProcessOrbital({ items }: { items?: ProcessOrbitalItem[] }) {
     { id: processData[0].id, key: 0 }
   ]);
   const [lastInteractionTime, setLastInteractionTime] = useState(Date.now());
-  const [showServices, setShowServices] = useState(true);
-  const [showWork, setShowWork] = useState(true);
+  const settings = useSettings();
+  const showServices = settings?.visibility?.services ?? true;
+  const showWork = settings?.visibility?.work ?? true;
   const { isMobile, isPaused, pauseAutoplay } = useMobileAutoplayPause();
-
-  useEffect(() => {
-    getSiteSettings().then(data => {
-      if (data?.visibility) {
-        if (data.visibility.services !== undefined) setShowServices(data.visibility.services);
-        if (data.visibility.work !== undefined) setShowWork(data.visibility.work);
-      }
-    }).catch(console.error);
-  }, []);
 
   useEffect(() => {
     let idleTimeout: NodeJS.Timeout;
@@ -306,6 +298,7 @@ export function ProcessOrbital({ items }: { items?: ProcessOrbitalItem[] }) {
                         src={nodeData.imageUrl}
                         alt={nodeData.title}
                         fill
+                        sizes="(max-width: 768px) 100vw, 400px"
                         className="object-cover"
                       />
                     )}
