@@ -25,15 +25,6 @@ const FALLBACK_ITEMS: WorkItem[] = [
   { title: "Bloom Retail", client: "Bloom Retail", tag: "E-commerce & Retail", description: "Paid and organic strategy restructuring.", imageUrl: "/images/casestudy-bloom.png", gradient: "from-cyan-900/30 to-blue-900/10", category: "Studies", metrics: [], published: true },
 ];
 
-function shuffleArray<T>(array: T[]): T[] {
-  const shuffled = [...array];
-  for (let i = shuffled.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
-  }
-  return shuffled;
-}
-
 export function PortfolioPreview({ workItems }: { workItems?: WorkItem[] }) {
   const items = (() => {
     if (workItems && workItems.length > 0) {
@@ -42,9 +33,11 @@ export function PortfolioPreview({ workItems }: { workItems?: WorkItem[] }) {
           w.published &&
           ["Studies", "Portfolio", "Success Stories", "Client Testimonials"].includes(w.category)
       );
-      if (published.length > 0) return shuffleArray(published);
+      if (published.length > 0) {
+        return [...published].sort((a, b) => (a.order ?? 999) - (b.order ?? 999));
+      }
     }
-    return shuffleArray(FALLBACK_ITEMS);
+    return FALLBACK_ITEMS;
   })();
 
   if (items.length === 0) return null;
