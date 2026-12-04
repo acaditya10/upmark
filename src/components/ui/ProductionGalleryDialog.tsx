@@ -289,6 +289,7 @@ export function ProductionGalleryDialog({
   );
   const activeIndex = Math.min(index, Math.max(visibleAssets.length - 1, 0));
   const activeAsset = visibleAssets[activeIndex];
+  const isPdfStage = mode === "stage" && activeAsset?.type === "pdf";
   const activeThumbRef = useRef<HTMLButtonElement | null>(null);
   const selectRailAsset = useCallback((position: number) => setIndex(position), []);
 
@@ -385,7 +386,11 @@ export function ProductionGalleryDialog({
             exit={{ opacity: 0, y: 12, scale: 0.99 }}
             transition={{ type: "spring", damping: 28, stiffness: 280 }}
             onClick={(event) => event.stopPropagation()}
-            className="relative flex h-[100dvh] w-full flex-col overflow-hidden bg-[#080808] text-[#F5F1EB] sm:m-4 sm:h-[calc(100dvh-2rem)] sm:w-auto sm:max-w-[1400px] sm:rounded-sm sm:border sm:border-white/10 sm:shadow-2xl"
+            className={`relative flex h-[100dvh] w-full flex-col overflow-hidden bg-[#080808] text-[#F5F1EB] sm:m-4 sm:h-[calc(100dvh-2rem)] sm:rounded-sm sm:border sm:border-white/10 sm:shadow-2xl ${
+              isPdfStage
+                ? "sm:w-[calc(100vw-2rem)] sm:max-w-none"
+                : "sm:w-auto sm:max-w-[1400px]"
+            }`}
           >
             <header className="flex shrink-0 items-start justify-between gap-3 border-b border-white/10 px-4 py-3 sm:px-6 sm:py-4">
               <div className="min-w-0">
@@ -437,7 +442,7 @@ export function ProductionGalleryDialog({
             </header>
 
             <div className="flex min-h-0 flex-1">
-              {mode === "stage" && visibleAssets.length > 0 && (
+              {mode === "stage" && visibleAssets.length > 0 && !isPdfStage && (
                 <aside className="hide-scrollbar hidden w-20 shrink-0 flex-col gap-2 overflow-y-auto border-r border-white/10 bg-[#0D0D0D] p-2 sm:flex lg:w-28">
                   {visibleAssets.map((asset, position) => (
                     <RailThumb
@@ -568,7 +573,7 @@ export function ProductionGalleryDialog({
                 </div>
               </main>
 
-              {detailFields.length > 0 && (
+              {detailFields.length > 0 && !isPdfStage && (
                 <aside className="hide-scrollbar hidden w-64 shrink-0 overflow-y-auto border-l border-white/10 bg-[#0B0B0B] p-5 xl:block">
                   <p className="mb-5 text-[10px] font-bold uppercase tracking-[0.2em] text-[#F4C401]">
                     Project details
