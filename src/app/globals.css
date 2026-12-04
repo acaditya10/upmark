@@ -7,7 +7,11 @@
    imports would require adding imports to each file separately. */
 
 :root {
-  /* v3: Hospitality Theme — Warm Ivory, Rich Black, Signal Yellow */
+  /* Typography */
+  --font-poppins: "Poppins", sans-serif;
+  --font-inter: "Inter", sans-serif;
+
+  /* v3: Hospitality Theme - Warm Ivory, Rich Black, Signal Yellow */
   --color-primary-bg-var: #F5F1EB;
   --color-secondary-surface-var: #DCD6CB;
   --color-accent-blue-var: #F4C401;

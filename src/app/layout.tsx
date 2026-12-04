@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { Poppins, Inter } from "next/font/google";
 import "./globals.css";
 import { LayoutShell } from "@/components/layout/LayoutShell";
 import { getServerSiteSettings, getServerServices } from "@/lib/firestore-server";
@@ -7,19 +6,10 @@ import { SettingsProvider } from "@/contexts/SettingsContext";
 
 export const revalidate = 300;
 
-const poppins = Poppins({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800"],
-  variable: "--font-poppins",
-  display: "swap",
-});
-
-const inter = Inter({
-  subsets: ["latin"],
-  weight: ["300", "400", "500", "600"],
-  variable: "--font-inter",
-  display: "swap",
-});
+// Load Google Fonts directly instead of next/font/google to avoid Turbopack
+// font-resolution failures on Vercel. CSP already allows fonts.googleapis.com/fonts.gstatic.com.
+const GOOGLE_FONTS_HREF =
+  "https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Poppins:wght@400;500;600;700;800&display=swap";
 
 export async function generateMetadata(): Promise<Metadata> {
   let ogImageUrl = "/images/og-image.png";
@@ -83,7 +73,12 @@ export default async function RootLayout({
 
   return (
     <html lang="en" className="overflow-x-clip">
-      <body className={`${poppins.variable} ${inter.variable} min-h-screen flex flex-col overflow-x-clip`}>
+      <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        <link rel="stylesheet" href={GOOGLE_FONTS_HREF} />
+      </head>
+      <body className="min-h-screen flex flex-col overflow-x-clip">
         <SettingsProvider settings={settings} services={services}>
           <LayoutShell>{children}</LayoutShell>
         </SettingsProvider>
