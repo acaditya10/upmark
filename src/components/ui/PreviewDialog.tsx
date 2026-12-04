@@ -63,7 +63,7 @@ export function PreviewDialog({
           className="fixed inset-0 z-[100] flex items-center justify-center sm:p-6"
           onClick={onClose}
         >
-          <div className="absolute inset-0 bg-black/80 backdrop-blur-sm" />
+          <div className="absolute inset-0 bg-black/80" />
 
           <motion.div
             initial={{ opacity: 0, scale: 0.95, y: 10 }}

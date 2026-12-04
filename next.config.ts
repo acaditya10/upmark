@@ -53,6 +53,14 @@ const nextConfig: NextConfig = {
         protocol: "https",
         hostname: "pub-a71a6003788f4fc991bb79126b750fc0.r2.dev",
       },
+      {
+        protocol: "https",
+        hostname: "upmark.co",
+      },
+      {
+        protocol: "https",
+        hostname: "www.upmark.co",
+      },
     ],
   },
 };

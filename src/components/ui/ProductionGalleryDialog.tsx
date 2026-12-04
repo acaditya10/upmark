@@ -1,6 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import Image from "next/image";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   ChevronLeft,
@@ -41,6 +42,9 @@ const FILTERS: { key: GalleryFilter; label: string }[] = [
   { key: "video", label: "Motion" },
   { key: "pdf", label: "Docs" },
 ];
+
+/** Render gallery thumbnails and grid tiles in small, lazy batches. */
+const GRID_BATCH = 24;
 
 function pad(value: number): string {
   return value.toString().padStart(2, "0");
@@ -103,6 +107,7 @@ function StageMedia({ asset, title }: { asset: GalleryAsset; title: string }) {
       <video
         key={asset.url}
         src={asset.url}
+        preload="metadata"
         controls
         playsInline
         className="h-full w-full object-contain"
@@ -111,13 +116,17 @@ function StageMedia({ asset, title }: { asset: GalleryAsset; title: string }) {
   }
 
   return (
-    // eslint-disable-next-line @next/next/no-img-element
-    <img
-      key={asset.url}
-      src={asset.url}
-      alt={asset.name}
-      className="h-full w-full object-contain"
-    />
+    <div key={asset.url} className="relative h-full w-full">
+      <Image
+        src={asset.url}
+        alt={asset.name}
+        fill
+        priority
+        quality={85}
+        sizes="(max-width: 640px) 100vw, (max-width: 1400px) 80vw, 1100px"
+        className="object-contain"
+      />
+    </div>
   );
 }
 
@@ -144,17 +153,18 @@ function GridTileMedia({ asset }: { asset: GalleryAsset }) {
   }
 
   if (asset.type === "video") {
+    // Do not mount a <video> for every tile. Large galleries can contain
+    // dozens of videos and each one would fetch metadata and hold a decoder.
     return (
       <>
-        <video
-          src={`${asset.url}#t=0.1`}
-          preload="metadata"
-          muted
-          playsInline
-          className="h-full w-full object-cover"
-        />
+        <div className="flex h-full w-full flex-col items-center justify-center gap-2 bg-[#171717] text-white/55">
+          <Film size={22} />
+          <span className="text-[9px] font-bold uppercase tracking-[0.2em]">
+            Motion
+          </span>
+        </div>
         <span className="pointer-events-none absolute inset-0 flex items-center justify-center bg-black/10">
-          <span className="flex h-11 w-11 items-center justify-center rounded-full border border-white/40 bg-black/50 text-white backdrop-blur-md transition-transform duration-300 group-hover:scale-110">
+          <span className="flex h-11 w-11 items-center justify-center rounded-full border border-white/40 bg-black/55 text-white transition-transform duration-300 group-hover:scale-110">
             <Play size={18} fill="currentColor" />
           </span>
         </span>
@@ -163,12 +173,13 @@ function GridTileMedia({ asset }: { asset: GalleryAsset }) {
   }
 
   return (
-    // eslint-disable-next-line @next/next/no-img-element
-    <img
+    <Image
       src={asset.url}
       alt={asset.name}
-      loading="lazy"
-      className="h-full w-full object-cover"
+      fill
+      quality={70}
+      sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
+      className="object-cover"
     />
   );
 }
@@ -182,10 +193,21 @@ function GridGallery({
   activeIndex: number;
   onSelect: (index: number) => void;
 }) {
+  const [visibleCount, setVisibleCount] = useState(GRID_BATCH);
+
+  useEffect(() => {
+    // Reset pagination when the active filter changes.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setVisibleCount(GRID_BATCH);
+  }, [assets]);
+
+  const visibleItems = assets.slice(0, visibleCount);
+  const remaining = assets.length - visibleItems.length;
+
   return (
     <div className="hide-scrollbar h-full w-full overflow-y-auto px-3 py-3 sm:px-6 sm:py-5">
       <div className="grid auto-rows-[minmax(140px,1fr)] grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3 lg:grid-cols-4">
-        {assets.map((asset, index) => {
+        {visibleItems.map((asset, index) => {
           const featured = index === 0;
           const active = index === activeIndex;
           return (
@@ -202,7 +224,7 @@ function GridGallery({
 
               <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
 
-              <span className="absolute left-2 top-2 flex items-center gap-1 rounded-full border border-white/15 bg-black/65 px-2 py-1 text-[9px] font-bold uppercase tracking-[0.16em] text-white/85 backdrop-blur-md">
+              <span className="absolute left-2 top-2 flex items-center gap-1 rounded-full border border-white/15 bg-black/65 px-2 py-1 text-[9px] font-bold uppercase tracking-[0.16em] text-white/85">
                 <AssetTypeIcon type={asset.type} size={11} />
                 {asset.type === "image" ? "Stills" : asset.type === "video" ? "Motion" : "Docs"}
               </span>
@@ -213,38 +235,58 @@ function GridGallery({
             </button>
           );
         })}
+
+        {remaining > 0 && (
+          <button
+            type="button"
+            onClick={() => setVisibleCount((count) => count + GRID_BATCH)}
+            className="col-span-2 flex min-h-28 flex-col items-center justify-center gap-1 rounded-sm border border-dashed border-white/20 bg-white/[0.02] text-white/70 transition-colors hover:border-[#F4C401]/70 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F4C401] sm:col-span-3 lg:col-span-4"
+          >
+            <span className="text-xs font-bold uppercase tracking-[0.18em]">
+              Load {Math.min(remaining, GRID_BATCH)} more
+            </span>
+            <span className="text-[10px] font-medium tracking-wider text-white/40">
+              {visibleItems.length} / {assets.length} assets
+            </span>
+          </button>
+        )}
       </div>
     </div>
   );
 }
 
-function RailThumb({
+const RailThumb = memo(function RailThumb({
   asset,
   active,
   position,
   onSelect,
+  thumbRef,
 }: {
   asset: GalleryAsset;
   active: boolean;
   position: number;
-  onSelect: () => void;
+  onSelect: (position: number) => void;
+  thumbRef?: (element: HTMLButtonElement | null) => void;
 }) {
   return (
     <button
+      ref={thumbRef}
       type="button"
-      onClick={onSelect}
+      onClick={() => onSelect(position)}
       aria-label={`Open ${asset.name}`}
+      style={{ contentVisibility: "auto", containIntrinsicSize: "72px" }}
       className={`relative h-16 w-full shrink-0 overflow-hidden rounded-sm border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F4C401] lg:h-20 ${
         active ? "border-[#F4C401]" : "border-white/10 hover:border-white/40"
       }`}
     >
       {asset.type === "image" ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img
+        <Image
           src={asset.url}
           alt=""
-          loading="lazy"
-          className="h-full w-full object-cover"
+          fill
+          quality={60}
+          sizes="112px"
+          className="object-cover"
         />
       ) : (
         <div className="flex h-full w-full flex-col items-center justify-center gap-1 bg-[#171717] text-white/60">
@@ -259,7 +301,7 @@ function RailThumb({
       </span>
     </button>
   );
-}
+});
 
 export function ProductionGalleryDialog({
   open,
@@ -281,6 +323,13 @@ export function ProductionGalleryDialog({
   );
   const activeIndex = Math.min(index, Math.max(visibleAssets.length - 1, 0));
   const activeAsset = visibleAssets[activeIndex];
+  const activeThumbRef = useRef<HTMLButtonElement | null>(null);
+  const selectRailAsset = useCallback((position: number) => setIndex(position), []);
+
+  useEffect(() => {
+    if (!open || mode !== "stage") return;
+    activeThumbRef.current?.scrollIntoView({ block: "nearest" });
+  }, [activeIndex, filter, mode, open]);
 
   useEffect(() => {
     if (!open) return;
@@ -362,7 +411,7 @@ export function ProductionGalleryDialog({
           className="fixed inset-0 z-[110] flex items-center justify-center"
           onClick={onClose}
         >
-          <div className="absolute inset-0 bg-black/95 backdrop-blur-md" />
+          <div className="absolute inset-0 bg-black/95" />
 
           <motion.div
             initial={{ opacity: 0, y: 18, scale: 0.985 }}
@@ -416,7 +465,14 @@ export function ProductionGalleryDialog({
                       asset={asset}
                       active={position === activeIndex}
                       position={position}
-                      onSelect={() => setIndex(position)}
+                      onSelect={selectRailAsset}
+                      thumbRef={
+                        position === activeIndex
+                          ? (element) => {
+                              activeThumbRef.current = element;
+                            }
+                          : undefined
+                      }
                     />
                   ))}
                 </aside>
@@ -453,7 +509,7 @@ export function ProductionGalleryDialog({
                         type="button"
                         onClick={() => move(-1)}
                         aria-label="Previous media"
-                        className="absolute left-2 top-1/2 z-10 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-white/20 bg-black/55 text-white/85 backdrop-blur-md transition-colors hover:bg-black/80 sm:left-4 sm:h-11 sm:w-11"
+                        className="absolute left-2 top-1/2 z-10 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-white/20 bg-black/65 text-white/85 transition-colors hover:bg-black/80 sm:left-4 sm:h-11 sm:w-11"
                       >
                         <ChevronLeft size={22} />
                       </button>
@@ -461,7 +517,7 @@ export function ProductionGalleryDialog({
                         type="button"
                         onClick={() => move(1)}
                         aria-label="Next media"
-                        className="absolute right-2 top-1/2 z-10 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-white/20 bg-black/55 text-white/85 backdrop-blur-md transition-colors hover:bg-black/80 sm:right-4 sm:h-11 sm:w-11"
+                        className="absolute right-2 top-1/2 z-10 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-white/20 bg-black/65 text-white/85 transition-colors hover:bg-black/80 sm:right-4 sm:h-11 sm:w-11"
                       >
                         <ChevronRight size={22} />
                       </button>

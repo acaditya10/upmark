@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Image from "next/image";
 import { useSearchParams } from "next/navigation";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, Film, Play } from "lucide-react";
 import { HorizontalCarousel } from "@/components/ui/HorizontalCarousel";
 import { PreviewDialog } from "@/components/ui/PreviewDialog";
 import { ProductionGalleryDialog } from "@/components/ui/ProductionGalleryDialog";
@@ -10,7 +11,6 @@ import { TestimonialsCarousel } from "@/components/sections/TestimonialsCarousel
 import { ScrollReveal } from "@/components/ui/ScrollReveal";
 import { SwiperSlide } from "swiper/react";
 import type { WorkItem, WorkSection, Testimonial, PageVisibility, SiteSettings } from "@/types";
-import { isPdfUrl, isVideoUrl } from "@/lib/media";
 import { getGalleryAssets, getGalleryAssetCounts } from "@/lib/gallery";
 
 const GRADIENT_HOVER_MAP: Record<string, string> = {
@@ -88,46 +88,6 @@ export function WorkPageClient({ settings, workItems, testimonials }: WorkPageCl
       setPfPreviewOpen(true);
     }
   }, [searchParams, caseStudies, portfolioItems]);
-
-  // Sequentially preload the first portfolio item's gallery
-  useEffect(() => {
-    if (portfolioItems && portfolioItems.length > 0) {
-      const firstItemUrls = portfolioItems[0].galleryUrls;
-      if (firstItemUrls && firstItemUrls.length > 0) {
-        let isCancelled = false;
-        const preload = async () => {
-          for (const url of firstItemUrls) {
-            if (isCancelled) break;
-            try {
-              if (isVideoUrl(url)) {
-                await new Promise((resolve) => {
-                  const video = document.createElement("video");
-                  video.preload = "metadata";
-                  video.src = url;
-                  video.onloadedmetadata = () => resolve(true);
-                  video.onerror = () => resolve(false);
-                });
-              } else if (isPdfUrl(url)) {
-                // PDFs are loaded on demand by the browser viewer.
-                continue;
-              } else {
-                await new Promise((resolve) => {
-                  const img = new window.Image();
-                  img.src = url;
-                  img.onload = () => resolve(true);
-                  img.onerror = () => resolve(false);
-                });
-              }
-            } catch {}
-          }
-        };
-        preload();
-        return () => {
-          isCancelled = true;
-        };
-      }
-    }
-  }, [portfolioItems]);
 
   const show = (key: keyof PageVisibility) => visibility[key] ?? true;
   const pageVisible = show("work");
@@ -229,6 +189,8 @@ export function WorkPageClient({ settings, workItems, testimonials }: WorkPageCl
             const assets = getGalleryAssets(item);
             const counts = getGalleryAssetCounts(assets);
             const cover = assets[0];
+            const coverPoster =
+              item.imageUrl && item.imageUrl !== cover?.url ? item.imageUrl : undefined;
             const typeSummary = [
               counts.image > 0 ? "Stills" : null,
               counts.video > 0 ? "Motion" : null,
@@ -248,13 +210,24 @@ export function WorkPageClient({ settings, workItems, testimonials }: WorkPageCl
                   <div className="overflow-hidden rounded-sm border border-black/15 bg-[#0A0A0A] shadow-[0_18px_50px_rgba(10,10,10,0.18)] transition-transform duration-500 group-hover:-translate-y-1">
                     <div className="relative aspect-[4/5] overflow-hidden bg-[#111111] sm:aspect-[4/3]">
                       {cover?.type === "video" ? (
-                        <video
-                          src={`${cover.url}#t=0.1`}
-                          preload="metadata"
-                          muted
-                          playsInline
-                          className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
-                        />
+                        coverPoster ? (
+                          <Image
+                            src={coverPoster}
+                            alt={`${item.title} — production by Upmark`}
+                            fill
+                            sizes="(max-width: 640px) 92vw, (max-width: 1280px) 45vw, 32vw"
+                            className="object-cover transition-transform duration-700 group-hover:scale-[1.03]"
+                          />
+                        ) : (
+                          <div className="flex h-full w-full flex-col items-center justify-center gap-3 bg-[#111111] text-white/55">
+                            <span className="flex h-16 w-16 items-center justify-center rounded-full border border-white/20 bg-white/5">
+                              <Play size={28} fill="currentColor" />
+                            </span>
+                            <span className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.24em]">
+                              <Film size={13} /> Motion
+                            </span>
+                          </div>
+                        )
                       ) : cover?.type === "pdf" ? (
                         <div className="flex h-full w-full flex-col justify-between bg-[#F5F1EB] p-5 text-[#0A0A0A] sm:p-7">
                           <div className="flex items-start justify-between gap-3">
@@ -280,11 +253,12 @@ export function WorkPageClient({ settings, workItems, testimonials }: WorkPageCl
                           </div>
                         </div>
                       ) : (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img
+                        <Image
                           src={cover?.url || item.imageUrl || "/images/placeholder.png"}
                           alt={`${item.title} — production by Upmark`}
-                          className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
+                          fill
+                          sizes="(max-width: 640px) 92vw, (max-width: 1280px) 45vw, 32vw"
+                          className="object-cover transition-transform duration-700 group-hover:scale-[1.03]"
                         />
                       )}
 
@@ -292,16 +266,16 @@ export function WorkPageClient({ settings, workItems, testimonials }: WorkPageCl
                       <div className="pointer-events-none absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-black/45 to-transparent" />
 
                       <div className="absolute left-4 top-4 flex flex-wrap gap-2 sm:left-5 sm:top-5">
-                        <span className="rounded-full border border-white/15 bg-black/45 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.18em] text-white/90 backdrop-blur-md">
+                        <span className="rounded-full border border-white/15 bg-black/45 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.18em] text-white/90">
                           {counts.total} {counts.total === 1 ? "asset" : "assets"}
                         </span>
                         {counts.video > 0 && (
-                          <span className="rounded-full border border-white/15 bg-black/45 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.18em] text-white/80 backdrop-blur-md">
+                          <span className="rounded-full border border-white/15 bg-black/45 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.18em] text-white/80">
                             Motion
                           </span>
                         )}
                         {counts.pdf > 0 && (
-                          <span className="rounded-full border border-white/15 bg-black/45 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.18em] text-white/80 backdrop-blur-md">
+                          <span className="rounded-full border border-white/15 bg-black/45 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.18em] text-white/80">
                             Docs
                           </span>
                         )}
