@@ -22,6 +22,7 @@ const ALLOWED_TYPES = new Set([
   "video/mp4",
   "video/webm",
   "video/quicktime",
+  "application/pdf",
 ]);
 
 const MAX_SIZE = 50 * 1024 * 1024;

@@ -2,8 +2,9 @@
 
 import { useForm } from "react-hook-form";
 import { R2UploadWidget } from "./R2UploadWidget";
-import { Loader2 } from "lucide-react";
+import { Loader2, FileText } from "lucide-react";
 import type { WorkItem, WorkItemCategory } from "@/types";
+import { isPdfUrl, isVideoUrl, mediaFileName } from "@/lib/media";
 
 const CATEGORIES: WorkItemCategory[] = [
   "Portfolio",
@@ -291,10 +292,17 @@ export function WorkItemForm({
       {category === "Production" && (
         <div className="flex flex-col gap-3 pt-4 border-t border-primary-text/5">
           <label className="text-sm font-medium text-primary-text">Project Gallery</label>
+          <p className="-mt-2 text-xs text-muted-text">Images, video or PDF documents.</p>
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
             {galleryUrls.map((url, i) => (
               <div key={i} className="relative group rounded-lg overflow-hidden border border-primary-text/10 bg-primary-bg aspect-video">
-                {url.match(/\.(mp4|webm|ogg|mov)$/i) ? (
+                {isPdfUrl(url) ? (
+                  <div className="flex h-full w-full flex-col items-center justify-center gap-1.5 px-2 text-center">
+                    <FileText size={22} className="text-red-500" />
+                    <span className="text-[10px] font-bold uppercase tracking-widest text-primary-text/70">PDF</span>
+                    <span className="w-full truncate text-[9px] text-muted-text">{mediaFileName(url)}</span>
+                  </div>
+                ) : isVideoUrl(url) ? (
                   <video src={url} className="w-full h-full object-cover" />
                 ) : (
                   // eslint-disable-next-line @next/next/no-img-element
@@ -312,8 +320,9 @@ export function WorkItemForm({
             <div className="aspect-video">
               <R2UploadWidget
                 onUpload={(url) => setValue("galleryUrls", [...galleryUrls, url])}
-                label="Add Media"
+                label="Add Media / PDF"
                 multiple={true}
+                accept="image/*,video/*,application/pdf"
               />
             </div>
           </div>

@@ -1,8 +1,9 @@
 "use client";
 
 import { useRef, useState, useEffect } from "react";
-import { Upload, ImageIcon, X, Loader2 } from "lucide-react";
+import { Upload, ImageIcon, X, Loader2, FileText } from "lucide-react";
 import { uploadToR2 } from "@/lib/upload";
+import { isPdfUrl, isVideoUrl } from "@/lib/media";
 
 interface R2UploadWidgetProps {
   onUpload: (url: string) => void;
@@ -11,6 +12,7 @@ interface R2UploadWidgetProps {
   multiple?: boolean;
   fit?: "cover" | "contain";
   height?: string;
+  accept?: string;
 }
 
 export function R2UploadWidget({
@@ -20,6 +22,7 @@ export function R2UploadWidget({
   multiple = false,
   fit = "cover",
   height = "h-48",
+  accept = "image/*,video/*",
 }: R2UploadWidgetProps) {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [isUploading, setIsUploading] = useState(false);
@@ -65,7 +68,7 @@ export function R2UploadWidget({
         ref={fileInputRef}
         onChange={handleFileChange}
         className="hidden"
-        accept="image/*,video/*"
+        accept={accept}
       />
 
       {multiple ? (
@@ -88,7 +91,12 @@ export function R2UploadWidget({
         </button>
       ) : preview ? (
         <div className={`relative group rounded-lg overflow-hidden border border-primary-text/10 bg-primary-bg ${height}`}>
-          {preview.match(/\.(mp4|webm|ogg|mov)$/i) ? (
+          {isPdfUrl(preview) ? (
+            <div className="flex h-full w-full flex-col items-center justify-center gap-2 bg-primary-bg text-primary-text/70">
+              <FileText size={28} className="text-red-500" />
+              <span className="text-xs font-semibold uppercase tracking-wider">PDF Document</span>
+            </div>
+          ) : isVideoUrl(preview) ? (
             <video
               src={preview}
               autoPlay

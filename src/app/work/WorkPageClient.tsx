@@ -9,6 +9,7 @@ import { TestimonialsCarousel } from "@/components/sections/TestimonialsCarousel
 import { ScrollReveal } from "@/components/ui/ScrollReveal";
 import { SwiperSlide } from "swiper/react";
 import type { WorkItem, WorkSection, Testimonial, PageVisibility, SiteSettings } from "@/types";
+import { isPdfUrl, isVideoUrl } from "@/lib/media";
 
 const GRADIENT_HOVER_MAP: Record<string, string> = {
   "from-purple-900/30 to-indigo-900/10": "from-purple-900 via-purple-700/70 to-transparent",
@@ -96,7 +97,7 @@ export function WorkPageClient({ settings, workItems, testimonials }: WorkPageCl
           for (const url of firstItemUrls) {
             if (isCancelled) break;
             try {
-              if (url.match(/\.(mp4|webm|ogg|mov)$/i)) {
+              if (isVideoUrl(url)) {
                 await new Promise((resolve) => {
                   const video = document.createElement("video");
                   video.preload = "metadata";
@@ -104,6 +105,9 @@ export function WorkPageClient({ settings, workItems, testimonials }: WorkPageCl
                   video.onloadedmetadata = () => resolve(true);
                   video.onerror = () => resolve(false);
                 });
+              } else if (isPdfUrl(url)) {
+                // PDFs are loaded on demand by the browser viewer.
+                continue;
               } else {
                 await new Promise((resolve) => {
                   const img = new window.Image();

@@ -2,8 +2,9 @@
 
 import { useEffect, useCallback, useRef, useState, type ReactNode } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { X, ChevronLeft, ChevronRight, LayoutGrid, GalleryHorizontalEnd } from "lucide-react";
+import { X, ChevronLeft, ChevronRight, LayoutGrid, GalleryHorizontalEnd, FileText, ExternalLink, Download } from "lucide-react";
 import Image from "next/image";
+import { isPdfUrl, isVideoUrl, mediaFileName, pdfViewerSrc } from "@/lib/media";
 
 interface PreviewDialogProps {
   open: boolean;
@@ -51,7 +52,7 @@ export function PreviewDialog({
       for (const url of galleryUrls) {
         if (isCancelled) break;
         try {
-          if (url.match(/\.(mp4|webm|ogg|mov)$/i)) {
+          if (isVideoUrl(url)) {
             await new Promise((resolve) => {
               const video = document.createElement("video");
               video.preload = "metadata";
@@ -59,6 +60,9 @@ export function PreviewDialog({
               video.onloadedmetadata = () => resolve(true);
               video.onerror = () => resolve(false);
             });
+          } else if (isPdfUrl(url)) {
+            // PDFs are rendered by the browser viewer, nothing to preload.
+            continue;
           } else {
             await new Promise((resolve) => {
               const img = new window.Image();
@@ -79,6 +83,7 @@ export function PreviewDialog({
   // Reset states when opened with new content
   useEffect(() => {
     if (open) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- reset gallery state when reopened
       setGalleryMode(defaultGalleryMode || "grid");
       setCurrentIndex(0);
     }
@@ -138,7 +143,48 @@ export function PreviewDialog({
               {hasGallery ? (
                 galleryMode === "carousel" ? (
                   <div className="relative w-full overflow-hidden group flex items-center justify-center bg-secondary-surface">
-                    {galleryUrls[currentIndex].match(/\.(mp4|webm|ogg|mov)$/i) ? (
+                    {isPdfUrl(galleryUrls[currentIndex]) ? (
+                      <div className="flex w-[calc(100vw-2rem)] max-w-[900px] flex-col bg-white">
+                        <div className="flex items-center justify-between gap-3 border-b border-primary-text/10 bg-primary-text/[0.04] px-4 py-3">
+                          <div className="flex min-w-0 items-center gap-2.5">
+                            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-red-500/10 text-red-500">
+                              <FileText size={18} />
+                            </span>
+                            <div className="min-w-0">
+                              <p className="truncate text-sm font-medium text-primary-text">
+                                {mediaFileName(galleryUrls[currentIndex])}
+                              </p>
+                              <p className="text-[10px] uppercase tracking-wider text-muted-text">PDF Document</p>
+                            </div>
+                          </div>
+                          <div className="flex shrink-0 items-center gap-2">
+                            <a
+                              href={galleryUrls[currentIndex]}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-1.5 rounded-md border border-primary-text/10 px-2.5 py-1.5 text-xs font-medium text-primary-text transition-colors hover:bg-primary-text/5"
+                            >
+                              <ExternalLink size={14} /> Open
+                            </a>
+                            <a
+                              href={galleryUrls[currentIndex]}
+                              download
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              aria-label="Download PDF"
+                              className="inline-flex items-center justify-center rounded-md border border-primary-text/10 p-1.5 text-primary-text transition-colors hover:bg-primary-text/5"
+                            >
+                              <Download size={14} />
+                            </a>
+                          </div>
+                        </div>
+                        <iframe
+                          src={pdfViewerSrc(galleryUrls[currentIndex])}
+                          title={`${title} — ${mediaFileName(galleryUrls[currentIndex])}`}
+                          className="h-[65vh] w-full bg-white"
+                        />
+                      </div>
+                    ) : isVideoUrl(galleryUrls[currentIndex]) ? (
                       <video
                         key={galleryUrls[currentIndex]}
                         src={galleryUrls[currentIndex]}
@@ -159,13 +205,13 @@ export function PreviewDialog({
                       <>
                         <button
                           onClick={(e) => { e.stopPropagation(); setCurrentIndex((prev) => (prev > 0 ? prev - 1 : galleryUrls.length - 1)); }}
-                          className="absolute left-4 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-primary-text/30 border border-primary-text/10 text-primary-text flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity z-20 hover:bg-primary-text/50"
+                          className={`absolute left-4 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-primary-text/30 border border-primary-text/10 text-primary-text flex items-center justify-center transition-opacity z-20 hover:bg-primary-text/50 ${isPdfUrl(galleryUrls[currentIndex]) ? "opacity-100" : "opacity-0 group-hover:opacity-100"}`}
                         >
                           <ChevronLeft size={24} />
                         </button>
                         <button
                           onClick={(e) => { e.stopPropagation(); setCurrentIndex((prev) => (prev < galleryUrls.length - 1 ? prev + 1 : 0)); }}
-                          className="absolute right-4 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-primary-text/30 border border-primary-text/10 text-primary-text flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity z-20 hover:bg-primary-text/50"
+                          className={`absolute right-4 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-primary-text/30 border border-primary-text/10 text-primary-text flex items-center justify-center transition-opacity z-20 hover:bg-primary-text/50 ${isPdfUrl(galleryUrls[currentIndex]) ? "opacity-100" : "opacity-0 group-hover:opacity-100"}`}
                         >
                           <ChevronRight size={24} />
                         </button>
@@ -175,16 +221,38 @@ export function PreviewDialog({
                 ) : (
                   <div className="w-[100vw] sm:w-[800px] max-w-full p-6 sm:p-8 md:p-10 pb-0">
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                      {galleryUrls.map((url, idx) => (
-                        <div key={idx} className="relative aspect-video bg-primary-text/10 rounded-sm overflow-hidden border border-primary-text/10">
-                          {url.match(/\.(mp4|webm|ogg|mov)$/i) ? (
-                            <video src={url} controls playsInline className="w-full h-full object-contain bg-black" />
-                          ) : (
-                            /* eslint-disable-next-line @next/next/no-img-element */
-                            <img src={url} alt={`${title} ${idx + 1}`} loading="lazy" className="w-full h-full object-contain bg-black" />
-                          )}
-                        </div>
-                      ))}
+                      {galleryUrls.map((url, idx) =>
+                        isPdfUrl(url) ? (
+                          <button
+                            key={idx}
+                            type="button"
+                            onClick={() => {
+                              setCurrentIndex(idx);
+                              setGalleryMode("carousel");
+                            }}
+                            className="group/pdf relative flex aspect-video flex-col items-center justify-center gap-2 overflow-hidden rounded-sm border border-primary-text/10 bg-primary-text/[0.04] p-4 text-center transition-colors hover:bg-primary-text/[0.08] focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-blue"
+                            aria-label={`Open ${mediaFileName(url)}`}
+                          >
+                            <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-red-500/10 text-red-500 transition-transform duration-300 group-hover/pdf:scale-105">
+                              <FileText size={24} />
+                            </span>
+                            <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-primary-text/70">PDF</span>
+                            <span className="w-full truncate text-xs text-muted-text">{mediaFileName(url)}</span>
+                            <span className="mt-1 inline-flex items-center gap-1 text-[11px] font-medium text-accent-blue">
+                              Open document <ExternalLink size={12} />
+                            </span>
+                          </button>
+                        ) : (
+                          <div key={idx} className="relative aspect-video bg-primary-text/10 rounded-sm overflow-hidden border border-primary-text/10">
+                            {isVideoUrl(url) ? (
+                              <video src={url} controls playsInline className="w-full h-full object-contain bg-black" />
+                            ) : (
+                              /* eslint-disable-next-line @next/next/no-img-element */
+                              <img src={url} alt={`${title} ${idx + 1}`} loading="lazy" className="w-full h-full object-contain bg-black" />
+                            )}
+                          </div>
+                        )
+                      )}
                     </div>
                   </div>
                 )
