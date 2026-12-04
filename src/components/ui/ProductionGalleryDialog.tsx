@@ -23,6 +23,7 @@ import {
   type GalleryAssetType,
 } from "@/lib/gallery";
 import { pdfViewerSrc } from "@/lib/media";
+import { GalleryVideoPlayer } from "@/components/ui/GalleryVideoPlayer";
 import type { WorkItem } from "@/types";
 
 interface ProductionGalleryDialogProps {
@@ -69,16 +70,7 @@ function StageMedia({ asset, title }: { asset: GalleryAsset; title: string }) {
   }
 
   if (asset.type === "video") {
-    return (
-      <video
-        key={asset.url}
-        src={asset.url}
-        preload="metadata"
-        controls
-        playsInline
-        className="h-full w-full object-contain"
-      />
-    );
+    return <GalleryVideoPlayer key={asset.url} src={asset.url} title={asset.name} />;
   }
 
   return (
@@ -289,7 +281,6 @@ export function ProductionGalleryDialog({
   );
   const activeIndex = Math.min(index, Math.max(visibleAssets.length - 1, 0));
   const activeAsset = visibleAssets[activeIndex];
-  const isPdfStage = mode === "stage" && activeAsset?.type === "pdf";
   const activeThumbRef = useRef<HTMLButtonElement | null>(null);
   const selectRailAsset = useCallback((position: number) => setIndex(position), []);
 
@@ -386,11 +377,7 @@ export function ProductionGalleryDialog({
             exit={{ opacity: 0, y: 12, scale: 0.99 }}
             transition={{ type: "spring", damping: 28, stiffness: 280 }}
             onClick={(event) => event.stopPropagation()}
-            className={`relative flex h-[100dvh] w-full flex-col overflow-hidden bg-[#080808] text-[#F5F1EB] sm:m-4 sm:h-[calc(100dvh-2rem)] sm:rounded-sm sm:border sm:border-white/10 sm:shadow-2xl ${
-              isPdfStage
-                ? "sm:w-[calc(100vw-2rem)] sm:max-w-none"
-                : "sm:w-auto sm:max-w-[1400px]"
-            }`}
+            className="relative flex h-[100dvh] w-full flex-col overflow-hidden bg-[#080808] text-[#F5F1EB]"
           >
             <header className="flex shrink-0 items-start justify-between gap-3 border-b border-white/10 px-4 py-3 sm:px-6 sm:py-4">
               <div className="min-w-0">
@@ -465,9 +452,7 @@ export function ProductionGalleryDialog({
 
               <main className="flex min-w-0 flex-1 flex-col">
                 <div
-                  className={`relative flex min-h-0 flex-1 items-center justify-center overflow-hidden bg-[#111111] ${
-                    mode === "stage" && activeAsset?.type === "pdf" ? "" : "p-2 sm:p-5"
-                  }`}
+                  className="relative flex min-h-0 flex-1 items-center justify-center overflow-hidden bg-[#111111]"
                   onTouchStart={handleTouchStart}
                   onTouchEnd={handleTouchEnd}
                 >
