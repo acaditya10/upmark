@@ -2,6 +2,7 @@
 
 import { useCallback, useRef, useState } from "react";
 import { Pause, Play, Volume2, VolumeX } from "lucide-react";
+import { MediaSpinner } from "@/components/ui/MediaSpinner";
 
 interface GalleryVideoPlayerProps {
   src: string;
@@ -14,6 +15,7 @@ export function GalleryVideoPlayer({ src, title }: GalleryVideoPlayerProps) {
   const [isMuted, setIsMuted] = useState(true);
   const [duration, setDuration] = useState(0);
   const [currentTime, setCurrentTime] = useState(0);
+  const [isLoading, setIsLoading] = useState(true);
 
   const togglePlay = useCallback(() => {
     const video = videoRef.current;
@@ -58,15 +60,22 @@ export function GalleryVideoPlayer({ src, title }: GalleryVideoPlayerProps) {
         onPlay={() => setIsPlaying(true)}
         onPause={() => setIsPlaying(false)}
         onEnded={() => setIsPlaying(false)}
+        onWaiting={() => setIsLoading(true)}
+        onPlaying={() => setIsLoading(false)}
+        onCanPlay={() => setIsLoading(false)}
         onTimeUpdate={(event) => setCurrentTime(event.currentTarget.currentTime)}
         onLoadedMetadata={(event) => {
           const nextDuration = event.currentTarget.duration;
           setDuration(Number.isFinite(nextDuration) ? nextDuration : 0);
           setCurrentTime(event.currentTarget.currentTime);
+          setIsLoading(false);
         }}
+        onError={() => setIsLoading(false)}
         onVolumeChange={(event) => setIsMuted(event.currentTarget.muted)}
         className="h-full w-full cursor-pointer object-contain"
       />
+
+      {isLoading && <MediaSpinner label={`Loading ${title}`} />}
 
       <div
         className="absolute inset-x-0 bottom-0 z-20 flex items-center gap-3 bg-gradient-to-t from-black/85 via-black/45 to-transparent px-3 pb-3 pt-10 sm:px-5 sm:pb-4"

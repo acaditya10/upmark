@@ -2,7 +2,7 @@
 
 import { useForm } from "react-hook-form";
 import { R2UploadWidget } from "./R2UploadWidget";
-import { Loader2, FileText } from "lucide-react";
+import { ChevronLeft, ChevronRight, FileText, Loader2 } from "lucide-react";
 import type { WorkItem, WorkItemCategory } from "@/types";
 import { isPdfUrl, isVideoUrl, mediaFileName } from "@/lib/media";
 
@@ -36,6 +36,7 @@ interface WorkItemFormData {
   mediaUrl: string;
   galleryUrls: string[];
   galleryNames: string[];
+  productionCardPreviewUrls: string[];
   defaultGalleryMode: "grid" | "carousel";
   duration: string;
   details: string;
@@ -80,6 +81,7 @@ export function WorkItemForm({
       mediaUrl: initialData?.mediaUrl || "",
       galleryUrls: initialData?.galleryUrls || [],
       galleryNames: initialData?.galleryNames || [],
+      productionCardPreviewUrls: initialData?.productionCardPreviewUrls || [],
       defaultGalleryMode: initialData?.defaultGalleryMode || "carousel",
       duration: initialData?.duration || "",
       details: initialData?.details || "",
@@ -92,6 +94,7 @@ export function WorkItemForm({
   const mediaUrl = watch("mediaUrl");
   const galleryUrls = watch("galleryUrls") || [];
   const galleryNames = watch("galleryNames") || [];
+  const productionCardPreviewUrls = watch("productionCardPreviewUrls") || [];
   const category = watch("category");
 
   /** Ensures the names array always lines up with the URLs array. */
@@ -102,6 +105,22 @@ export function WorkItemForm({
   const editableGalleryNames = galleryUrls.map(
     (url, idx) => galleryNames[idx] ?? mediaFileName(url)
   );
+
+  /** Move a gallery item earlier/later, keeping its editable name attached. */
+  function moveGalleryItem(index: number, direction: -1 | 1) {
+    const target = index + direction;
+    if (target < 0 || target >= galleryUrls.length) return;
+
+    const nextUrls = [...galleryUrls];
+    const nextNames = [...editableGalleryNames];
+    const [url] = nextUrls.splice(index, 1);
+    const [name] = nextNames.splice(index, 1);
+    nextUrls.splice(target, 0, url);
+    nextNames.splice(target, 0, name);
+
+    setValue("galleryUrls", nextUrls);
+    setValue("galleryNames", nextNames);
+  }
 
   async function handleFormSubmit(data: WorkItemFormData) {
     await onSubmit({
@@ -120,6 +139,9 @@ export function WorkItemForm({
       galleryUrls: data.galleryUrls,
       galleryNames: data.galleryUrls.map(
         (url, idx) => data.galleryNames[idx]?.trim() || mediaFileName(url)
+      ),
+      productionCardPreviewUrls: data.galleryUrls.filter((url) =>
+        (data.productionCardPreviewUrls || []).includes(url)
       ),
       defaultGalleryMode: data.defaultGalleryMode,
       duration: data.duration,
@@ -337,8 +359,13 @@ export function WorkItemForm({
           {galleryUrls.length > 0 && (
             <div className="flex flex-col gap-2">
               <div className="flex items-center justify-between gap-2">
-                <p className="text-xs font-medium text-primary-text">Gallery items</p>
-                <p className="text-[11px] text-muted-text">{galleryUrls.length} file{galleryUrls.length === 1 ? "" : "s"}</p>
+                <div className="min-w-0">
+                  <p className="text-xs font-medium text-primary-text">Gallery items</p>
+                  <p className="text-[11px] text-muted-text">
+                    Reorder items and mark which ones appear on the production card. Selected items slideshow every 3 seconds.
+                  </p>
+                </div>
+                <p className="shrink-0 text-[11px] text-muted-text">{galleryUrls.length} file{galleryUrls.length === 1 ? "" : "s"}</p>
               </div>
               <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
                 {galleryUrls.map((url, i) => (
@@ -356,16 +383,67 @@ export function WorkItemForm({
                         // eslint-disable-next-line @next/next/no-img-element
                         <img src={url} alt="" className="w-full h-full object-cover" />
                       )}
+                      <label
+                        className="absolute top-1 left-1 z-10 inline-flex items-center gap-1 rounded bg-black/70 px-1.5 py-1 text-[9px] font-bold uppercase tracking-wider text-white"
+                        title="Use in production card preview"
+                      >
+                        <input
+                          type="checkbox"
+                          checked={productionCardPreviewUrls.includes(url)}
+                          onChange={(event) => {
+                            const checked = event.target.checked;
+                            setValue(
+                              "productionCardPreviewUrls",
+                              checked
+                                ? Array.from(new Set([...productionCardPreviewUrls, url]))
+                                : productionCardPreviewUrls.filter((value) => value !== url)
+                            );
+                          }}
+                          className="h-3 w-3 accent-[#F4C401]"
+                          aria-label={`Use ${resolvedGalleryNames[i]} in production card preview`}
+                        />
+                        <span>Preview</span>
+                      </label>
                       <button
                         type="button"
                         onClick={() => {
-                          setValue("galleryUrls", galleryUrls.filter((_, idx) => idx !== i));
+                          const nextUrls = galleryUrls.filter((_, idx) => idx !== i);
+                          setValue("galleryUrls", nextUrls);
                           setValue("galleryNames", editableGalleryNames.filter((_, idx) => idx !== i));
+                          setValue(
+                            "productionCardPreviewUrls",
+                            productionCardPreviewUrls.filter((value) => nextUrls.includes(value))
+                          );
                         }}
                         className="absolute top-1 right-1 p-1 bg-red-500/80 hover:bg-red-500 text-white rounded opacity-0 group-hover:opacity-100 transition-opacity"
                         title="Remove from gallery"
                       >
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+                      </button>
+                    </div>
+                    <div className="flex items-center justify-between gap-1">
+                      <button
+                        type="button"
+                        onClick={() => moveGalleryItem(i, -1)}
+                        disabled={i === 0}
+                        aria-label={`Move ${resolvedGalleryNames[i]} earlier`}
+                        title="Move earlier"
+                        className="inline-flex h-7 flex-1 items-center justify-center rounded-md border border-primary-text/10 text-primary-text/70 transition-colors hover:bg-primary-text/5 hover:text-primary-text disabled:cursor-not-allowed disabled:opacity-35"
+                      >
+                        <ChevronLeft size={13} />
+                      </button>
+                      <span className="shrink-0 px-1 text-[10px] font-semibold tracking-wider text-muted-text">
+                        {i + 1} / {galleryUrls.length}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => moveGalleryItem(i, 1)}
+                        disabled={i === galleryUrls.length - 1}
+                        aria-label={`Move ${resolvedGalleryNames[i]} later`}
+                        title="Move later"
+                        className="inline-flex h-7 flex-1 items-center justify-center rounded-md border border-primary-text/10 text-primary-text/70 transition-colors hover:bg-primary-text/5 hover:text-primary-text disabled:cursor-not-allowed disabled:opacity-35"
+                      >
+                        <ChevronRight size={13} />
                       </button>
                     </div>
                     <input

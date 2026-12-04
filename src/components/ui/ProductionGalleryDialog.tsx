@@ -24,6 +24,7 @@ import {
 } from "@/lib/gallery";
 import { pdfViewerSrc } from "@/lib/media";
 import { GalleryVideoPlayer } from "@/components/ui/GalleryVideoPlayer";
+import { MediaSpinner } from "@/components/ui/MediaSpinner";
 import type { WorkItem } from "@/types";
 
 interface ProductionGalleryDialogProps {
@@ -57,14 +58,24 @@ function AssetTypeIcon({ type, size = 14 }: { type: GalleryAssetType; size?: num
 }
 
 function StageMedia({ asset, title }: { asset: GalleryAsset; title: string }) {
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    // Reset the spinner whenever a different asset is selected.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setIsLoading(true);
+  }, [asset.url, asset.type]);
+
   if (asset.type === "pdf") {
     return (
-      <div className="h-full w-full bg-white">
+      <div className="relative h-full w-full bg-white">
         <iframe
           src={pdfViewerSrc(asset.url)}
           title={`${title} — ${asset.name}`}
+          onLoad={() => setIsLoading(false)}
           className="h-full w-full border-0 bg-white"
         />
+        {isLoading && <MediaSpinner label={`Loading ${asset.name}`} />}
       </div>
     );
   }
@@ -83,8 +94,31 @@ function StageMedia({ asset, title }: { asset: GalleryAsset; title: string }) {
         quality={85}
         sizes="(max-width: 640px) 100vw, (max-width: 1400px) 80vw, 1100px"
         className="object-contain"
+        onLoad={() => setIsLoading(false)}
+        onError={() => setIsLoading(false)}
       />
+      {isLoading && <MediaSpinner label={`Loading ${asset.name}`} />}
     </div>
+  );
+}
+
+function GridTileImage({ asset }: { asset: GalleryAsset }) {
+  const [isLoading, setIsLoading] = useState(true);
+
+  return (
+    <>
+      <Image
+        src={asset.url}
+        alt={asset.name}
+        fill
+        quality={70}
+        sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
+        className="object-cover"
+        onLoad={() => setIsLoading(false)}
+        onError={() => setIsLoading(false)}
+      />
+      {isLoading && <MediaSpinner label={`Loading ${asset.name}`} />}
+    </>
   );
 }
 
@@ -130,16 +164,7 @@ function GridTileMedia({ asset }: { asset: GalleryAsset }) {
     );
   }
 
-  return (
-    <Image
-      src={asset.url}
-      alt={asset.name}
-      fill
-      quality={70}
-      sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
-      className="object-cover"
-    />
-  );
+  return <GridTileImage asset={asset} />;
 }
 
 function GridGallery({

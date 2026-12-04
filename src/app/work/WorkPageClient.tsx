@@ -1,17 +1,17 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Image from "next/image";
 import { useSearchParams } from "next/navigation";
-import { ArrowUpRight, Film, Play } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import { HorizontalCarousel } from "@/components/ui/HorizontalCarousel";
 import { PreviewDialog } from "@/components/ui/PreviewDialog";
 import { ProductionGalleryDialog } from "@/components/ui/ProductionGalleryDialog";
+import { ProductionCardCover } from "@/components/ui/ProductionCardCover";
 import { TestimonialsCarousel } from "@/components/sections/TestimonialsCarousel";
 import { ScrollReveal } from "@/components/ui/ScrollReveal";
 import { SwiperSlide } from "swiper/react";
 import type { WorkItem, WorkSection, Testimonial, PageVisibility, SiteSettings } from "@/types";
-import { getGalleryAssets, getGalleryAssetCounts } from "@/lib/gallery";
+import { getGalleryAssets, getGalleryAssetCounts, getProductionCardAssets } from "@/lib/gallery";
 
 const GRADIENT_HOVER_MAP: Record<string, string> = {
   "from-purple-900/30 to-indigo-900/10": "from-purple-900 via-purple-700/70 to-transparent",
@@ -188,9 +188,7 @@ export function WorkPageClient({ settings, workItems, testimonials }: WorkPageCl
           {portfolioItems.map((item) => {
             const assets = getGalleryAssets(item);
             const counts = getGalleryAssetCounts(assets);
-            const cover = assets[0];
-            const coverPoster =
-              item.imageUrl && item.imageUrl !== cover?.url ? item.imageUrl : undefined;
+            const cardAssets = getProductionCardAssets(item, assets);
             const typeSummary = [
               counts.image > 0 ? "Stills" : null,
               counts.video > 0 ? "Motion" : null,
@@ -209,58 +207,12 @@ export function WorkPageClient({ settings, workItems, testimonials }: WorkPageCl
                 >
                   <div className="overflow-hidden rounded-sm border border-black/15 bg-[#0A0A0A] shadow-[0_18px_50px_rgba(10,10,10,0.18)] transition-transform duration-500 group-hover:-translate-y-1">
                     <div className="relative aspect-[4/5] overflow-hidden bg-[#111111] sm:aspect-[4/3]">
-                      {cover?.type === "video" ? (
-                        coverPoster ? (
-                          <Image
-                            src={coverPoster}
-                            alt={`${item.title} — production by Upmark`}
-                            fill
-                            sizes="(max-width: 640px) 92vw, (max-width: 1280px) 45vw, 32vw"
-                            className="object-cover transition-transform duration-700 group-hover:scale-[1.03]"
-                          />
-                        ) : (
-                          <div className="flex h-full w-full flex-col items-center justify-center gap-3 bg-[#111111] text-white/55">
-                            <span className="flex h-16 w-16 items-center justify-center rounded-full border border-white/20 bg-white/5">
-                              <Play size={28} fill="currentColor" />
-                            </span>
-                            <span className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.24em]">
-                              <Film size={13} /> Motion
-                            </span>
-                          </div>
-                        )
-                      ) : cover?.type === "pdf" ? (
-                        <div className="flex h-full w-full flex-col justify-between bg-[#F5F1EB] p-5 text-[#0A0A0A] sm:p-7">
-                          <div className="flex items-start justify-between gap-3">
-                            <span className="flex h-14 w-14 items-center justify-center rounded-xl bg-red-500/10 text-red-600">
-                              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-                                <path d="M14 2v6h6" />
-                                <path d="M16 13H8" />
-                                <path d="M16 17H8" />
-                              </svg>
-                            </span>
-                            <span className="rounded-full border border-black/15 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.2em] text-black/55">
-                              PDF
-                            </span>
-                          </div>
-                          <div>
-                            <p className="line-clamp-2 text-lg font-semibold leading-snug sm:text-2xl">
-                              {cover.name}
-                            </p>
-                            <p className="mt-3 text-[10px] font-bold uppercase tracking-[0.24em] text-black/40">
-                              Project document
-                            </p>
-                          </div>
-                        </div>
-                      ) : (
-                        <Image
-                          src={cover?.url || item.imageUrl || "/images/placeholder.png"}
-                          alt={`${item.title} — production by Upmark`}
-                          fill
-                          sizes="(max-width: 640px) 92vw, (max-width: 1280px) 45vw, 32vw"
-                          className="object-cover transition-transform duration-700 group-hover:scale-[1.03]"
-                        />
-                      )}
+                      <ProductionCardCover
+                        assets={cardAssets}
+                        fallbackImage={item.imageUrl || "/images/placeholder.png"}
+                        title={item.title}
+                        videoPoster={item.imageUrl}
+                      />
 
                       <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black via-black/35 to-transparent" />
                       <div className="pointer-events-none absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-black/45 to-transparent" />

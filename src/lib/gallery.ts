@@ -19,7 +19,11 @@ export interface GalleryAssetCounts {
 
 type GallerySource = Pick<
   WorkItem,
-  "galleryUrls" | "galleryNames" | "imageUrl" | "mediaUrl"
+  | "galleryUrls"
+  | "galleryNames"
+  | "imageUrl"
+  | "mediaUrl"
+  | "productionCardPreviewUrls"
 >;
 
 function getAssetType(url: string): GalleryAssetType {
@@ -53,6 +57,21 @@ export function getGalleryAssets(item: GallerySource): GalleryAsset[] {
   return urls.map((url, index) =>
     makeAsset(url, index, item.galleryNames?.[index])
   );
+}
+
+/** Returns assets selected for the production card preview; falls back to the first gallery asset. */
+export function getProductionCardAssets(
+  item: GallerySource,
+  galleryAssets = getGalleryAssets(item)
+): GalleryAsset[] {
+  if (galleryAssets.length === 0) return [];
+
+  const selectedUrls = (item.productionCardPreviewUrls || []).filter(Boolean);
+  if (selectedUrls.length === 0) return [galleryAssets[0]];
+
+  const selected = galleryAssets.filter((asset) => selectedUrls.includes(asset.url));
+
+  return selected.length > 0 ? selected : [galleryAssets[0]];
 }
 
 export function getGalleryAssetCounts(assets: GalleryAsset[]): GalleryAssetCounts {

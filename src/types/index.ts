@@ -20,6 +20,8 @@ export interface WorkItem {
   galleryUrls?: string[];
   /** Display names aligned by index with galleryUrls (falls back to the URL filename). */
   galleryNames?: string[];
+  /** Gallery item URLs selected for the production card preview; empty uses the first gallery item. */
+  productionCardPreviewUrls?: string[];
   defaultGalleryMode?: "grid" | "carousel";
   duration?: string;
   mediaUrl?: string;
