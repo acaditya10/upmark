@@ -23,7 +23,7 @@ export function mediaFileName(url: string): string {
   }
 }
 
-/** Adds viewer hints when the PDF is embedded in an iframe. */
+/** Embeds the PDF as a clean page without the viewer's own chrome. */
 export function pdfViewerSrc(url: string): string {
-  return `${url.split("#")[0]}#view=FitH&toolbar=1&navpanes=0`;
+  return `${url.split("#")[0]}#view=FitH&toolbar=0&navpanes=0&statusbar=0`;
 }

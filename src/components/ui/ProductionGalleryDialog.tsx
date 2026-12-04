@@ -6,7 +6,6 @@ import { AnimatePresence, motion } from "framer-motion";
 import {
   ChevronLeft,
   ChevronRight,
-  Download,
   ExternalLink,
   FileText,
   Film,
@@ -59,44 +58,11 @@ function AssetTypeIcon({ type, size = 14 }: { type: GalleryAssetType; size?: num
 function StageMedia({ asset, title }: { asset: GalleryAsset; title: string }) {
   if (asset.type === "pdf") {
     return (
-      <div className="flex h-full w-full flex-col bg-[#F5F1EB] text-[#0A0A0A]">
-        <div className="flex shrink-0 items-center justify-between gap-3 border-b border-black/10 bg-white px-4 py-3 sm:px-5">
-          <div className="flex min-w-0 items-center gap-3">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-red-500/10 text-red-600">
-              <FileText size={18} />
-            </span>
-            <div className="min-w-0">
-              <p className="truncate text-sm font-semibold">{asset.name}</p>
-              <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-black/45">
-                PDF Document
-              </p>
-            </div>
-          </div>
-          <div className="flex shrink-0 items-center gap-2">
-            <a
-              href={asset.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 rounded-md border border-black/15 px-2.5 py-1.5 text-xs font-medium transition-colors hover:bg-black/5"
-            >
-              <ExternalLink size={14} /> Open
-            </a>
-            <a
-              href={asset.url}
-              download
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label={`Download ${asset.name}`}
-              className="inline-flex items-center justify-center rounded-md border border-black/15 p-1.5 transition-colors hover:bg-black/5"
-            >
-              <Download size={14} />
-            </a>
-          </div>
-        </div>
+      <div className="h-full w-full bg-white">
         <iframe
           src={pdfViewerSrc(asset.url)}
           title={`${title} — ${asset.name}`}
-          className="min-h-0 w-full flex-1 bg-white"
+          className="h-full w-full border-0 bg-white"
         />
       </div>
     );
@@ -435,6 +401,20 @@ export function ProductionGalleryDialog({
                 <span className="hidden rounded-full border border-white/15 px-3 py-1.5 text-[11px] font-semibold tracking-wider text-white/60 sm:inline-flex">
                   {pad(activeIndex + 1)} / {pad(visibleAssets.length)}
                 </span>
+                {activeAsset && (
+                  <a
+                    href={activeAsset.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`Open ${activeAsset.name} in a new tab`}
+                    className="flex h-11 items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 text-white/75 transition-colors hover:bg-white/10 hover:text-white sm:px-4"
+                  >
+                    <ExternalLink size={16} />
+                    <span className="hidden text-[11px] font-bold uppercase tracking-[0.14em] sm:inline">
+                      Open in new tab
+                    </span>
+                  </a>
+                )}
                 {detailFields.length > 0 && (
                   <button
                     type="button"
@@ -480,7 +460,9 @@ export function ProductionGalleryDialog({
 
               <main className="flex min-w-0 flex-1 flex-col">
                 <div
-                  className="relative flex min-h-0 flex-1 items-center justify-center overflow-hidden bg-[#111111] p-2 sm:p-5"
+                  className={`relative flex min-h-0 flex-1 items-center justify-center overflow-hidden bg-[#111111] ${
+                    mode === "stage" && activeAsset?.type === "pdf" ? "" : "p-2 sm:p-5"
+                  }`}
                   onTouchStart={handleTouchStart}
                   onTouchEnd={handleTouchEnd}
                 >
