@@ -442,7 +442,7 @@ export function ProductionGalleryDialog({
             </header>
 
             <div className="flex min-h-0 flex-1">
-              {mode === "stage" && visibleAssets.length > 0 && !isPdfStage && (
+              {mode === "stage" && visibleAssets.length > 0 && (
                 <aside className="hide-scrollbar hidden w-20 shrink-0 flex-col gap-2 overflow-y-auto border-r border-white/10 bg-[#0D0D0D] p-2 sm:flex lg:w-28">
                   {visibleAssets.map((asset, position) => (
                     <RailThumb
@@ -573,7 +573,7 @@ export function ProductionGalleryDialog({
                 </div>
               </main>
 
-              {detailFields.length > 0 && !isPdfStage && (
+              {detailFields.length > 0 && (
                 <aside className="hide-scrollbar hidden w-64 shrink-0 overflow-y-auto border-l border-white/10 bg-[#0B0B0B] p-5 xl:block">
                   <p className="mb-5 text-[10px] font-bold uppercase tracking-[0.2em] text-[#F4C401]">
                     Project details
