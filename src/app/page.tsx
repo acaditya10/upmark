@@ -221,7 +221,12 @@ export default async function Home() {
       )}
 
       {/* Portfolio Preview */}
-      {portfolioPreviewVisible && <PortfolioPreview workItems={workItems} />}
+      {portfolioPreviewVisible && (
+        <PortfolioPreview
+          workItems={workItems}
+          overlayEnabled={vis.homePortfolioOverlay === true}
+        />
+      )}
 
       {/* Testimonials Carousel */}
       {testimonialsVisible && (

@@ -190,6 +190,8 @@ export interface PageVisibility {
   homeTestimonials?: boolean;
   homeBrandCarousel?: boolean;
   homePortfolio?: boolean;
+  /** Homepage Our Work card click overlay. Defaults off. */
+  homePortfolioOverlay?: boolean;
   // Work sections
   workHeader?: boolean;
   workPortfolio?: boolean;

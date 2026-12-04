@@ -27,7 +27,14 @@ const FALLBACK_ITEMS: WorkItem[] = [
   { title: "Bloom Retail", client: "Bloom Retail", tag: "E-commerce & Retail", description: "Paid and organic strategy restructuring.", imageUrl: "/images/casestudy-bloom.png", gradient: "from-cyan-900/30 to-blue-900/10", category: "Studies", metrics: [], published: true },
 ];
 
-export function PortfolioPreview({ workItems }: { workItems?: WorkItem[] }) {
+export function PortfolioPreview({
+  workItems,
+  overlayEnabled = false,
+}: {
+  workItems?: WorkItem[];
+  /** Whether clicking a homepage Our Work card opens the on-page preview overlay. */
+  overlayEnabled?: boolean;
+}) {
   const [selectedItem, setSelectedItem] = useState<WorkItem | null>(null);
   const [isPreviewOpen, setIsPreviewOpen] = useState(false);
 
@@ -115,13 +122,22 @@ export function PortfolioPreview({ workItems }: { workItems?: WorkItem[] }) {
               <SwiperSlide key={item.id || item.title}>
                 <button
                   type="button"
-                  onClick={() => {
-                    setSelectedItem(item);
-                    setIsPreviewOpen(true);
-                  }}
-                  aria-label={`Open details for ${item.title}`}
-                  aria-haspopup="dialog"
-                  className="group/card block w-full cursor-pointer text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-blue focus-visible:ring-offset-2"
+                  disabled={!overlayEnabled}
+                  onClick={
+                    overlayEnabled
+                      ? () => {
+                          setSelectedItem(item);
+                          setIsPreviewOpen(true);
+                        }
+                      : undefined
+                  }
+                  aria-label={overlayEnabled ? `Open details for ${item.title}` : undefined}
+                  aria-haspopup={overlayEnabled ? "dialog" : undefined}
+                  className={`group/card block w-full text-left ${
+                    overlayEnabled
+                      ? "cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-blue focus-visible:ring-offset-2"
+                      : "cursor-default"
+                  }`}
                 >
                   <div className="relative rounded-sm overflow-hidden bg-secondary-surface/40 border border-primary-text/10 hover:border-accent-blue/30 transition-[border-color,box-shadow] duration-200 aspect-square">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -150,9 +166,11 @@ export function PortfolioPreview({ workItems }: { workItems?: WorkItem[] }) {
                           {item.client}
                         </div>
                       )}
-                      <div className="inline-flex items-center gap-2 text-blue-400 font-semibold text-xs mt-2 group-hover/card:gap-3 transition-[gap]">
-                        View Details <ArrowUpRight size={14} />
-                      </div>
+                      {overlayEnabled && (
+                        <div className="inline-flex items-center gap-2 text-blue-400 font-semibold text-xs mt-2 group-hover/card:gap-3 transition-[gap]">
+                          View Details <ArrowUpRight size={14} />
+                        </div>
+                      )}
                     </div>
                   </div>
                 </button>
@@ -162,6 +180,7 @@ export function PortfolioPreview({ workItems }: { workItems?: WorkItem[] }) {
         </div>
       </section>
 
+    {overlayEnabled && (
     <PreviewDialog
       open={isPreviewOpen}
       onClose={() => setIsPreviewOpen(false)}
@@ -178,6 +197,7 @@ export function PortfolioPreview({ workItems }: { workItems?: WorkItem[] }) {
           : undefined
       }
     />
+    )}
     </>
   );
 }

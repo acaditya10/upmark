@@ -391,11 +391,15 @@ export default function HomePageSettings() {
             { key: "homeTestimonials", label: "Testimonials" },
             { key: "homeBrandCarousel", label: "Brand Carousel" },
             { key: "homeContact", label: "Contact Form" },
+            { key: "homePortfolioOverlay", label: "Our Work card overlay" },
           ].map(({ key, label }) => (
             <label key={key} className="flex items-center gap-3 p-3 rounded-lg bg-primary-bg border border-primary-text/5 cursor-pointer hover:border-primary-text/10 transition-colors">
               <input
                 type="checkbox"
-                checked={visibility[key as keyof PageVisibility] ?? true}
+                checked={
+                  visibility[key as keyof PageVisibility] ??
+                  (key === "homePortfolioOverlay" ? false : true)
+                }
                 onChange={(e) => setVisibility((prev) => ({ ...prev, [key]: e.target.checked }))}
                 className="sr-only peer"
               />
