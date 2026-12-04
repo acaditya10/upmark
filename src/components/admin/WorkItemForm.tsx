@@ -306,71 +306,85 @@ export function WorkItemForm({
       )}
 
       {category === "Production" && (
-        <div className="flex flex-col gap-3 pt-4 border-t border-primary-text/5">
-          <label className="text-sm font-medium text-primary-text">Project Gallery</label>
-          <p className="-mt-2 text-xs text-muted-text">Images, video or PDF documents.</p>
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
-            {galleryUrls.map((url, i) => (
-              <div key={i} className="flex flex-col gap-2">
-                <div className="relative group rounded-lg overflow-hidden border border-primary-text/10 bg-primary-bg aspect-video">
-                  {isPdfUrl(url) ? (
-                    <div className="flex h-full w-full flex-col items-center justify-center gap-1.5 px-2 text-center">
-                      <FileText size={22} className="text-red-500" />
-                      <span className="text-[10px] font-bold uppercase tracking-widest text-primary-text/70">PDF</span>
-                      <span className="w-full truncate text-[9px] text-muted-text">{resolvedGalleryNames[i]}</span>
-                    </div>
-                  ) : isVideoUrl(url) ? (
-                    <video src={url} className="w-full h-full object-cover" />
-                  ) : (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img src={url} alt="" className="w-full h-full object-cover" />
-                  )}
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setValue("galleryUrls", galleryUrls.filter((_, idx) => idx !== i));
-                      setValue("galleryNames", editableGalleryNames.filter((_, idx) => idx !== i));
-                    }}
-                    className="absolute top-1 right-1 p-1 bg-red-500/80 hover:bg-red-500 text-white rounded opacity-0 group-hover:opacity-100 transition-opacity"
-                  >
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
-                  </button>
-                </div>
-                <input
-                  type="text"
-                  value={editableGalleryNames[i]}
-                  onChange={(e) => {
-                    const next = [...editableGalleryNames];
-                    next[i] = e.target.value;
-                    setValue("galleryNames", next);
-                  }}
-                  placeholder="File name"
-                  aria-label={`Display name for ${resolvedGalleryNames[i]}`}
-                  className="w-full rounded-md border border-primary-text/10 bg-primary-bg px-2 py-1.5 text-[11px] text-primary-text placeholder-primary-text/30 focus:border-accent-blue focus:outline-none"
-                />
-              </div>
-            ))}
-            <div className="aspect-video">
-              <R2UploadWidget
-                onUpload={(url, file) => {
-                  // Read latest values so multi-file uploads don't overwrite each other.
-                  const currentUrls = getValues("galleryUrls") || [];
-                  const currentNames = getValues("galleryNames") || [];
-                  const alignedNames = currentUrls.map(
-                    (u, idx) => currentNames[idx] ?? mediaFileName(u)
-                  );
-                  setValue("galleryUrls", [...currentUrls, url]);
-                  setValue("galleryNames", [
-                    ...alignedNames,
-                    file?.name || mediaFileName(url),
-                  ]);
-                }}
-                label="Add Media / PDF"
-                multiple={true}
-                accept="image/*,video/*,application/pdf"
-              />
-            </div>
+        <div className="flex flex-col gap-4 pt-4 border-t border-primary-text/5">
+          <div className="flex flex-col gap-1">
+            <label className="text-sm font-medium text-primary-text">Project Gallery</label>
+            <p className="text-xs text-muted-text">
+              Upload images, videos, or PDF documents. Each file shows its own upload status, and you can edit display names below.
+            </p>
           </div>
+
+          <R2UploadWidget
+            onUpload={(url, file) => {
+              // Read latest values so multi-file uploads don't overwrite each other.
+              const currentUrls = getValues("galleryUrls") || [];
+              const currentNames = getValues("galleryNames") || [];
+              const alignedNames = currentUrls.map(
+                (u, idx) => currentNames[idx] ?? mediaFileName(u)
+              );
+              setValue("galleryUrls", [...currentUrls, url]);
+              setValue("galleryNames", [
+                ...alignedNames,
+                file?.name || mediaFileName(url),
+              ]);
+            }}
+            label="Add gallery files"
+            multiple={true}
+            accept="image/*,video/*,application/pdf"
+            hint="Images, videos or PDFs · up to 50 MB each · multiple files supported"
+          />
+
+          {galleryUrls.length > 0 && (
+            <div className="flex flex-col gap-2">
+              <div className="flex items-center justify-between gap-2">
+                <p className="text-xs font-medium text-primary-text">Gallery items</p>
+                <p className="text-[11px] text-muted-text">{galleryUrls.length} file{galleryUrls.length === 1 ? "" : "s"}</p>
+              </div>
+              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
+                {galleryUrls.map((url, i) => (
+                  <div key={`${url}-${i}`} className="flex flex-col gap-2">
+                    <div className="relative group rounded-lg overflow-hidden border border-primary-text/10 bg-primary-bg aspect-video">
+                      {isPdfUrl(url) ? (
+                        <div className="flex h-full w-full flex-col items-center justify-center gap-1.5 px-2 text-center">
+                          <FileText size={22} className="text-red-500" />
+                          <span className="text-[10px] font-bold uppercase tracking-widest text-primary-text/70">PDF</span>
+                          <span className="w-full truncate text-[9px] text-muted-text">{resolvedGalleryNames[i]}</span>
+                        </div>
+                      ) : isVideoUrl(url) ? (
+                        <video src={url} className="w-full h-full object-cover" />
+                      ) : (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img src={url} alt="" className="w-full h-full object-cover" />
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setValue("galleryUrls", galleryUrls.filter((_, idx) => idx !== i));
+                          setValue("galleryNames", editableGalleryNames.filter((_, idx) => idx !== i));
+                        }}
+                        className="absolute top-1 right-1 p-1 bg-red-500/80 hover:bg-red-500 text-white rounded opacity-0 group-hover:opacity-100 transition-opacity"
+                        title="Remove from gallery"
+                      >
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+                      </button>
+                    </div>
+                    <input
+                      type="text"
+                      value={editableGalleryNames[i]}
+                      onChange={(e) => {
+                        const next = [...editableGalleryNames];
+                        next[i] = e.target.value;
+                        setValue("galleryNames", next);
+                      }}
+                      placeholder="File name"
+                      aria-label={`Display name for ${resolvedGalleryNames[i]}`}
+                      className="w-full rounded-md border border-primary-text/10 bg-primary-bg px-2 py-1.5 text-[11px] text-primary-text placeholder-primary-text/30 focus:border-accent-blue focus:outline-none"
+                    />
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
       )}
 
