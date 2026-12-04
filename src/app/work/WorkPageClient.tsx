@@ -292,6 +292,7 @@ export function WorkPageClient({ settings, workItems, testimonials }: WorkPageCl
           description={selectedPf.description}
           imageUrl={selectedPf.imageUrl}
           galleryUrls={selectedPf.galleryUrls}
+          galleryNames={selectedPf.galleryNames}
           defaultGalleryMode={selectedPf.defaultGalleryMode}
           detailFields={(productionSection.detailFields || [])
             .filter((field) => {

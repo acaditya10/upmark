@@ -6,7 +6,7 @@ import { uploadToR2 } from "@/lib/upload";
 import { isPdfUrl, isVideoUrl } from "@/lib/media";
 
 interface R2UploadWidgetProps {
-  onUpload: (url: string) => void;
+  onUpload: (url: string, file?: File) => void;
   currentUrl?: string;
   label?: string;
   multiple?: boolean;
@@ -39,10 +39,12 @@ export function R2UploadWidget({
 
     setIsUploading(true);
     try {
-      const file = files[0];
-      const url = await uploadToR2(file);
-      if (!multiple) setPreview(url);
-      onUpload(url);
+      const selectedFiles = multiple ? Array.from(files) : [files[0]];
+      for (const file of selectedFiles) {
+        const url = await uploadToR2(file);
+        if (!multiple) setPreview(url);
+        onUpload(url, file);
+      }
     } catch (error) {
       console.error("Upload error:", error);
       alert("Failed to upload file");

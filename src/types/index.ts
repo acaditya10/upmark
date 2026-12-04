@@ -18,6 +18,8 @@ export interface WorkItem {
   imageUrl?: string;
   // Production (Stills & Motions)
   galleryUrls?: string[];
+  /** Display names aligned by index with galleryUrls (falls back to the URL filename). */
+  galleryNames?: string[];
   defaultGalleryMode?: "grid" | "carousel";
   duration?: string;
   mediaUrl?: string;

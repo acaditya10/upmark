@@ -14,6 +14,7 @@ interface PreviewDialogProps {
   imageUrl?: string;
   mediaUrl?: string;
   galleryUrls?: string[];
+  galleryNames?: string[];
   defaultGalleryMode?: "grid" | "carousel";
   children?: ReactNode;
   stats?: { label: string; value: string }[];
@@ -30,6 +31,7 @@ export function PreviewDialog({
   imageUrl,
   mediaUrl,
   galleryUrls,
+  galleryNames,
   defaultGalleryMode,
   children,
   stats,
@@ -42,6 +44,8 @@ export function PreviewDialog({
   const [currentIndex, setCurrentIndex] = useState(0);
   const timerRef = useRef<NodeJS.Timeout | undefined>(undefined);
   const hasGallery = galleryUrls && galleryUrls.length > 0;
+  const galleryName = (url: string, idx: number) =>
+    galleryNames?.[idx]?.trim() || mediaFileName(url);
 
   // Sequentially preload the gallery urls when dialog opens
   useEffect(() => {
@@ -152,7 +156,7 @@ export function PreviewDialog({
                             </span>
                             <div className="min-w-0">
                               <p className="truncate text-sm font-medium text-primary-text">
-                                {mediaFileName(galleryUrls[currentIndex])}
+                                {galleryName(galleryUrls[currentIndex], currentIndex)}
                               </p>
                               <p className="text-[10px] uppercase tracking-wider text-muted-text">PDF Document</p>
                             </div>
@@ -180,7 +184,7 @@ export function PreviewDialog({
                         </div>
                         <iframe
                           src={pdfViewerSrc(galleryUrls[currentIndex])}
-                          title={`${title} — ${mediaFileName(galleryUrls[currentIndex])}`}
+                          title={`${title} — ${galleryName(galleryUrls[currentIndex], currentIndex)}`}
                           className="h-[65vh] w-full bg-white"
                         />
                       </div>
@@ -223,33 +227,41 @@ export function PreviewDialog({
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       {galleryUrls.map((url, idx) =>
                         isPdfUrl(url) ? (
-                          <button
-                            key={idx}
-                            type="button"
-                            onClick={() => {
-                              setCurrentIndex(idx);
-                              setGalleryMode("carousel");
-                            }}
-                            className="group/pdf relative flex aspect-video flex-col items-center justify-center gap-2 overflow-hidden rounded-sm border border-primary-text/10 bg-primary-text/[0.04] p-4 text-center transition-colors hover:bg-primary-text/[0.08] focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-blue"
-                            aria-label={`Open ${mediaFileName(url)}`}
-                          >
-                            <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-red-500/10 text-red-500 transition-transform duration-300 group-hover/pdf:scale-105">
-                              <FileText size={24} />
-                            </span>
-                            <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-primary-text/70">PDF</span>
-                            <span className="w-full truncate text-xs text-muted-text">{mediaFileName(url)}</span>
-                            <span className="mt-1 inline-flex items-center gap-1 text-[11px] font-medium text-accent-blue">
-                              Open document <ExternalLink size={12} />
-                            </span>
-                          </button>
+                          <div key={idx} className="flex flex-col gap-1.5">
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setCurrentIndex(idx);
+                                setGalleryMode("carousel");
+                              }}
+                              className="group/pdf relative flex aspect-video flex-col items-center justify-center gap-2 overflow-hidden rounded-sm border border-primary-text/10 bg-primary-text/[0.04] p-4 text-center transition-colors hover:bg-primary-text/[0.08] focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-blue"
+                              aria-label={`Open ${galleryName(url, idx)}`}
+                            >
+                              <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-red-500/10 text-red-500 transition-transform duration-300 group-hover/pdf:scale-105">
+                                <FileText size={24} />
+                              </span>
+                              <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-primary-text/70">PDF</span>
+                              <span className="mt-1 inline-flex items-center gap-1 text-[11px] font-medium text-accent-blue">
+                                Open document <ExternalLink size={12} />
+                              </span>
+                            </button>
+                            <p className="truncate px-0.5 text-[11px] text-muted-text" title={galleryName(url, idx)}>
+                              {galleryName(url, idx)}
+                            </p>
+                          </div>
                         ) : (
-                          <div key={idx} className="relative aspect-video bg-primary-text/10 rounded-sm overflow-hidden border border-primary-text/10">
-                            {isVideoUrl(url) ? (
-                              <video src={url} controls playsInline className="w-full h-full object-contain bg-black" />
-                            ) : (
-                              /* eslint-disable-next-line @next/next/no-img-element */
-                              <img src={url} alt={`${title} ${idx + 1}`} loading="lazy" className="w-full h-full object-contain bg-black" />
-                            )}
+                          <div key={idx} className="flex flex-col gap-1.5">
+                            <div className="relative aspect-video bg-primary-text/10 rounded-sm overflow-hidden border border-primary-text/10">
+                              {isVideoUrl(url) ? (
+                                <video src={url} controls playsInline className="w-full h-full object-contain bg-black" />
+                              ) : (
+                                /* eslint-disable-next-line @next/next/no-img-element */
+                                <img src={url} alt={`${title} ${idx + 1}`} loading="lazy" className="w-full h-full object-contain bg-black" />
+                              )}
+                            </div>
+                            <p className="truncate px-0.5 text-[11px] text-muted-text" title={galleryName(url, idx)}>
+                              {galleryName(url, idx)}
+                            </p>
                           </div>
                         )
                       )}
