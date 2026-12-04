@@ -5,11 +5,13 @@ import { useSearchParams } from "next/navigation";
 import { ArrowUpRight } from "lucide-react";
 import { HorizontalCarousel } from "@/components/ui/HorizontalCarousel";
 import { PreviewDialog } from "@/components/ui/PreviewDialog";
+import { ProductionGalleryDialog } from "@/components/ui/ProductionGalleryDialog";
 import { TestimonialsCarousel } from "@/components/sections/TestimonialsCarousel";
 import { ScrollReveal } from "@/components/ui/ScrollReveal";
 import { SwiperSlide } from "swiper/react";
 import type { WorkItem, WorkSection, Testimonial, PageVisibility, SiteSettings } from "@/types";
 import { isPdfUrl, isVideoUrl } from "@/lib/media";
+import { getGalleryAssets, getGalleryAssetCounts } from "@/lib/gallery";
 
 const GRADIENT_HOVER_MAP: Record<string, string> = {
   "from-purple-900/30 to-indigo-900/10": "from-purple-900 via-purple-700/70 to-transparent",
@@ -215,47 +217,119 @@ export function WorkPageClient({ settings, workItems, testimonials }: WorkPageCl
           label={productionSection.label}
           title={productionSection.title}
           subtitle={productionSection.subtitle}
+          slidesPerView={1.08}
+          spaceBetween={14}
+          breakpoints={{
+            640: { slidesPerView: 1.6, spaceBetween: 18 },
+            1024: { slidesPerView: 2.35, spaceBetween: 24 },
+            1280: { slidesPerView: 3, spaceBetween: 24 },
+          }}
         >
-          {portfolioItems.map((item) => (
-            <SwiperSlide key={item.id || item.title}>
-              <div
-                onClick={() => { setSelectedPf(item); setPfPreviewOpen(true); }}
-                className="cursor-pointer group"
-              >
-              <div className="relative rounded-sm overflow-hidden bg-contrast-bg">
-                <div className="aspect-square w-full relative overflow-hidden flex">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={item.imageUrl || "/images/placeholder.png"}
-                    alt={`${item.title} — production by Upmark`}
-                    className="h-full w-full object-contain group-hover:scale-[1.03] transition-transform duration-500"
-                  />
+          {portfolioItems.map((item) => {
+            const assets = getGalleryAssets(item);
+            const counts = getGalleryAssetCounts(assets);
+            const cover = assets[0];
+            const typeSummary = [
+              counts.image > 0 ? "Stills" : null,
+              counts.video > 0 ? "Motion" : null,
+              counts.pdf > 0 ? "Docs" : null,
+            ]
+              .filter(Boolean)
+              .join(" · ");
 
-                  <div className={`absolute inset-0 bg-gradient-to-t z-20 pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-500 ${GRADIENT_HOVER_MAP[item.gradient || ""] || DEFAULT_HOVER_GRADIENT}`}></div>
+            return (
+              <SwiperSlide key={item.id || item.title}>
+                <button
+                  type="button"
+                  onClick={() => { setSelectedPf(item); setPfPreviewOpen(true); }}
+                  aria-label={`Open ${item.title} gallery`}
+                  className="group block w-full cursor-pointer text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-text focus-visible:ring-offset-2 focus-visible:ring-offset-accent-gold"
+                >
+                  <div className="overflow-hidden rounded-sm border border-black/15 bg-[#0A0A0A] shadow-[0_18px_50px_rgba(10,10,10,0.18)] transition-transform duration-500 group-hover:-translate-y-1">
+                    <div className="relative aspect-[4/5] overflow-hidden bg-[#111111] sm:aspect-[4/3]">
+                      {cover?.type === "video" ? (
+                        <video
+                          src={`${cover.url}#t=0.1`}
+                          preload="metadata"
+                          muted
+                          playsInline
+                          className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
+                        />
+                      ) : cover?.type === "pdf" ? (
+                        <div className="flex h-full w-full flex-col justify-between bg-[#F5F1EB] p-5 text-[#0A0A0A] sm:p-7">
+                          <div className="flex items-start justify-between gap-3">
+                            <span className="flex h-14 w-14 items-center justify-center rounded-xl bg-red-500/10 text-red-600">
+                              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                                <path d="M14 2v6h6" />
+                                <path d="M16 13H8" />
+                                <path d="M16 17H8" />
+                              </svg>
+                            </span>
+                            <span className="rounded-full border border-black/15 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.2em] text-black/55">
+                              PDF
+                            </span>
+                          </div>
+                          <div>
+                            <p className="line-clamp-2 text-lg font-semibold leading-snug sm:text-2xl">
+                              {cover.name}
+                            </p>
+                            <p className="mt-3 text-[10px] font-bold uppercase tracking-[0.24em] text-black/40">
+                              Project document
+                            </p>
+                          </div>
+                        </div>
+                      ) : (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img
+                          src={cover?.url || item.imageUrl || "/images/placeholder.png"}
+                          alt={`${item.title} — production by Upmark`}
+                          className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
+                        />
+                      )}
 
-                  <div className="absolute top-3 left-3 z-30 opacity-0 group-hover:opacity-100 transition-opacity duration-500">
-                     <div className="px-3 py-1 bg-black/60 rounded-full text-[10px] text-white uppercase tracking-widest font-semibold border border-white/10 backdrop-blur-md">
-                       {item.tag || item.category}
-                     </div>
-                  </div>
+                      <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black via-black/35 to-transparent" />
+                      <div className="pointer-events-none absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-black/45 to-transparent" />
 
-                  <div className="absolute bottom-0 left-0 right-0 p-3 sm:p-5 z-30 translate-y-4 opacity-0 group-hover:translate-y-0 group-hover:opacity-100 transition-all duration-500">
-                    <div className="flex items-center gap-1 sm:gap-2 mb-1 sm:mb-2">
-                       <span className="px-1 sm:px-2 py-0.5 rounded text-[8px] sm:text-[10px] font-bold uppercase tracking-wider bg-white/10 text-white/90">
-                         Gallery
-                       </span>
-                       {item.duration && <span className="text-[8px] sm:text-[10px] text-white/70 font-mono tracking-widest">{item.duration}</span>}
+                      <div className="absolute left-4 top-4 flex flex-wrap gap-2 sm:left-5 sm:top-5">
+                        <span className="rounded-full border border-white/15 bg-black/45 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.18em] text-white/90 backdrop-blur-md">
+                          {counts.total} {counts.total === 1 ? "asset" : "assets"}
+                        </span>
+                        {counts.video > 0 && (
+                          <span className="rounded-full border border-white/15 bg-black/45 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.18em] text-white/80 backdrop-blur-md">
+                            Motion
+                          </span>
+                        )}
+                        {counts.pdf > 0 && (
+                          <span className="rounded-full border border-white/15 bg-black/45 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.18em] text-white/80 backdrop-blur-md">
+                            Docs
+                          </span>
+                        )}
+                      </div>
+
+                      <div className="absolute inset-x-0 bottom-0 p-4 sm:p-6">
+                        <p className="text-[10px] font-bold uppercase tracking-[0.24em] text-[#F4C401] sm:text-[11px]">
+                          {item.client || "Production"}
+                        </p>
+                        <h3 className="mt-2 text-xl font-black uppercase leading-[0.95] tracking-tight text-[#F5F1EB] sm:text-3xl">
+                          {item.title}
+                        </h3>
+                        <div className="mt-4 flex items-center justify-between gap-4 border-t border-white/15 pt-3">
+                          <p className="truncate text-[11px] font-medium tracking-wide text-white/65 sm:text-xs">
+                            {typeSummary || "Gallery"}{item.duration ? ` · ${item.duration}` : ""}
+                          </p>
+                          <span className="inline-flex shrink-0 items-center gap-2 text-[11px] font-bold uppercase tracking-[0.16em] text-white transition-[gap] duration-300 group-hover:gap-3 sm:text-xs">
+                            Open gallery
+                            <ArrowUpRight size={15} />
+                          </span>
+                        </div>
+                      </div>
                     </div>
-                    <h3 className="text-sm sm:text-lg font-bold text-white leading-tight">{item.title}</h3>
-                    {item.client && (
-                      <div className="text-[10px] sm:text-sm font-semibold text-blue-400 mt-0.5 sm:mt-1 uppercase tracking-wider">{item.client}</div>
-                    )}
                   </div>
-                </div>
-                </div>
-              </div>
-            </SwiperSlide>
-          ))}
+                </button>
+              </SwiperSlide>
+            );
+          })}
         </HorizontalCarousel>
         </div>
       </section>
@@ -283,17 +357,12 @@ export function WorkPageClient({ settings, workItems, testimonials }: WorkPageCl
         />
       )}
 
-      {/* ─── Portfolio Preview Dialog ────────────────────── */}
+      {/* ─── Production Gallery Dialog ───────────────────── */}
       {selectedPf && (
-        <PreviewDialog
+        <ProductionGalleryDialog
           open={pfPreviewOpen}
+          item={selectedPf}
           onClose={() => setPfPreviewOpen(false)}
-          title={selectedPf.title}
-          description={selectedPf.description}
-          imageUrl={selectedPf.imageUrl}
-          galleryUrls={selectedPf.galleryUrls}
-          galleryNames={selectedPf.galleryNames}
-          defaultGalleryMode={selectedPf.defaultGalleryMode}
           detailFields={(productionSection.detailFields || [])
             .filter((field) => {
               const val = selectedPf[field as keyof WorkItem];
@@ -310,7 +379,6 @@ export function WorkPageClient({ settings, workItems, testimonials }: WorkPageCl
               };
               return { label: labels[field] || field, value: String(selectedPf[field as keyof WorkItem] ?? "") };
             })}
-          autoHide
         />
       )}
     </div>

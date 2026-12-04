@@ -16,6 +16,14 @@ interface HorizontalCarouselProps {
   label?: string;
   className?: string;
   lightText?: boolean;
+  slidesPerView?: number;
+  spaceBetween?: number;
+  breakpoints?: {
+    [width: number]: {
+      slidesPerView?: number;
+      spaceBetween?: number;
+    };
+  };
 }
 
 export function HorizontalCarousel({
@@ -25,7 +33,14 @@ export function HorizontalCarousel({
   label,
   className = "",
   lightText = false,
+  slidesPerView = 2,
+  spaceBetween = 16,
+  breakpoints: customBreakpoints,
 }: HorizontalCarouselProps) {
+  const breakpoints = customBreakpoints || {
+    640: { slidesPerView: 2, spaceBetween: 20 },
+    1024: { slidesPerView: 3, spaceBetween: 24 },
+  };
   // Generate a unique ID for Swiper navigation buttons
   const carouselId = useId().replace(/:/g, "");
 
@@ -77,17 +92,14 @@ export function HorizontalCarousel({
 
         <Swiper
           modules={[Navigation]}
-          spaceBetween={16}
-          slidesPerView={2}
+          spaceBetween={spaceBetween}
+          slidesPerView={slidesPerView}
           speed={600}
           navigation={{
             prevEl: `#prev-${carouselId}`,
             nextEl: `#next-${carouselId}`,
           }}
-          breakpoints={{
-            640: { slidesPerView: 2, spaceBetween: 20 },
-            1024: { slidesPerView: 3, spaceBetween: 24 },
-          }}
+          breakpoints={breakpoints}
         >
           {children}
         </Swiper>
