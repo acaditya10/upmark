@@ -3,6 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useSettings, useServices } from "@/contexts/SettingsContext";
+import type { SiteSettings } from "@/types";
 const TwitterIcon = ({ size }: { size: number }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
     <path d="M22 4s-.7 2.1-2 3.4c1.6 10-9.4 17.3-18 11.6 2.2.1 4.4-.6 6-2C3 15.5.5 9.6 3 5c2.2 2.6 5.6 4.1 9 4-.9-4.2 4-6.6 7-3.8 1.1 0 3-1.2 3-1.2z" />
@@ -24,6 +25,51 @@ const InstagramIcon = ({ size }: { size: number }) => (
     <line x1="17.5" y1="6.5" x2="17.51" y2="6.5" />
   </svg>
 );
+
+function GetInTouchSection({
+  settings,
+  hasContactInfo,
+  className = "",
+}: {
+  settings: SiteSettings | null;
+  hasContactInfo: boolean;
+  className?: string;
+}) {
+  if (!hasContactInfo) return null;
+
+  return (
+    <div className={`pt-2 mt-2 border-t border-white/10 ${className}`}>
+      <p className="text-neutral-100 font-bold font-heading uppercase text-xs tracking-[0.2em] mb-1.5">
+        {settings?.footerHeadingGetInTouch || "Get in touch"}
+      </p>
+      {settings?.footerContacts && settings.footerContacts.length > 0 && (
+        <div className="flex flex-col gap-1.5 mb-1.5">
+          {settings.footerContacts.map((contact, i) => (
+            <div key={contact.id || i} className="flex flex-col gap-1">
+              <p className="text-neutral-100 font-bold text-xs">{contact.name}</p>
+              {contact.designation && <p className="text-neutral-500 text-xs">{contact.designation}</p>}
+              {contact.phone && (
+                <a href={`tel:${contact.phone}`} className="text-neutral-400 hover:text-white transition-colors duration-300 text-xs">
+                  {contact.phone}
+                </a>
+              )}
+              {contact.email && (
+                <a href={`mailto:${contact.email}`} className="text-neutral-400 hover:text-white transition-colors duration-300 text-xs">
+                  {contact.email}
+                </a>
+              )}
+            </div>
+          ))}
+        </div>
+      )}
+      {(settings?.contactEmail || !settings) && (
+        <a href={`mailto:${settings?.contactEmail || "connect@upmarkmedia.in"}`} className="text-neutral-400 hover:text-white hover:underline hover:underline-offset-4 transition-colors duration-300 text-xs font-medium">
+          {settings?.contactEmail || "connect@upmarkmedia.in"}
+        </a>
+      )}
+    </div>
+  );
+}
 
 const marqueeText = "Content. Strategy. Momentum. ";
 
@@ -115,74 +161,43 @@ export const Footer = () => {
                 <h4 className="text-neutral-100 font-bold font-heading mb-1.5 uppercase text-xs tracking-[0.2em]">
                   {settings?.footerHeadingConnect || "Connect"}
                 </h4>
-                <ul className="flex flex-col space-y-1">
+                <ul className="flex flex-wrap items-center gap-2">
                   {(settings?.socialTwitter || !settings) && (
                     <li>
-                      <a href={settings?.socialTwitter || "https://x.com/upmarkmedia"} target="_blank" rel="noopener noreferrer" className="group/social flex items-center gap-2 text-neutral-400 hover:text-white transition-colors duration-300 text-xs">
-                        <span className="p-1 rounded-sm bg-transparent group-hover/social:bg-accent-blue/10 transition-colors duration-300">
-                          <TwitterIcon size={16} />
-                        </span>
-                        Twitter / X
+                      <a href={settings?.socialTwitter || "https://x.com/upmarkmedia"} target="_blank" rel="noopener noreferrer" aria-label="Twitter / X" title="Twitter / X" className="group/social inline-flex items-center justify-center rounded-sm p-1.5 text-neutral-400 hover:text-white hover:bg-accent-blue/10 transition-colors duration-300">
+                        <TwitterIcon size={18} />
                       </a>
                     </li>
                   )}
                   {(settings?.socialLinkedin || !settings) && (
                     <li>
-                      <a href={settings?.socialLinkedin || "https://linkedin.com/company/upmark"} target="_blank" rel="noopener noreferrer" className="group/social flex items-center gap-2 text-neutral-400 hover:text-white transition-colors duration-300 text-xs">
-                        <span className="p-1 rounded-sm bg-transparent group-hover/social:bg-accent-blue/10 transition-colors duration-300">
-                          <LinkedinIcon size={16} />
-                        </span>
-                        LinkedIn
+                      <a href={settings?.socialLinkedin || "https://linkedin.com/company/upmark"} target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" title="LinkedIn" className="group/social inline-flex items-center justify-center rounded-sm p-1.5 text-neutral-400 hover:text-white hover:bg-accent-blue/10 transition-colors duration-300">
+                        <LinkedinIcon size={18} />
                       </a>
                     </li>
                   )}
                   {(settings?.socialInstagram || !settings) && (
                     <li>
-                      <a href={settings?.socialInstagram || "https://www.instagram.com/upmarkmedia.in"} target="_blank" rel="noopener noreferrer" className="group/social flex items-center gap-2 text-neutral-400 hover:text-white transition-colors duration-300 text-xs">
-                        <span className="p-1 rounded-sm bg-transparent group-hover/social:bg-accent-blue/10 transition-colors duration-300">
-                          <InstagramIcon size={16} />
-                        </span>
-                        Instagram
+                      <a href={settings?.socialInstagram || "https://www.instagram.com/upmarkmedia.in"} target="_blank" rel="noopener noreferrer" aria-label="Instagram" title="Instagram" className="group/social inline-flex items-center justify-center rounded-sm p-1.5 text-neutral-400 hover:text-white hover:bg-accent-blue/10 transition-colors duration-300">
+                        <InstagramIcon size={18} />
                       </a>
                     </li>
                   )}
                 </ul>
+
+                {/* Desktop: Get in touch under Connect. */}
+                <GetInTouchSection
+                  settings={settings}
+                  hasContactInfo={hasContactInfo}
+                  className="hidden lg:block"
+                />
               </div>
             </div>
 
-            {/* Third row: Get in touch. */}
-            {hasContactInfo && (
-              <div className="col-span-2 lg:col-span-4 pt-2 mt-2 border-t border-white/10">
-                <p className="text-neutral-100 font-bold font-heading uppercase text-xs tracking-[0.2em] mb-1.5">
-                  {settings?.footerHeadingGetInTouch || "Get in touch"}
-                </p>
-                {settings?.footerContacts && settings.footerContacts.length > 0 && (
-                  <div className="flex flex-col gap-1.5 mb-1.5">
-                    {settings.footerContacts.map((contact, i) => (
-                      <div key={contact.id || i} className="flex flex-col gap-1">
-                        <p className="text-neutral-100 font-bold text-xs">{contact.name}</p>
-                        {contact.designation && <p className="text-neutral-500 text-xs">{contact.designation}</p>}
-                        {contact.phone && (
-                          <a href={`tel:${contact.phone}`} className="text-neutral-400 hover:text-white transition-colors duration-300 text-xs">
-                            {contact.phone}
-                          </a>
-                        )}
-                        {contact.email && (
-                          <a href={`mailto:${contact.email}`} className="text-neutral-400 hover:text-white transition-colors duration-300 text-xs">
-                            {contact.email}
-                          </a>
-                        )}
-                      </div>
-                    ))}
-                  </div>
-                )}
-                {(settings?.contactEmail || !settings) && (
-                  <a href={`mailto:${settings?.contactEmail || "connect@upmarkmedia.in"}`} className="text-neutral-400 hover:text-white hover:underline hover:underline-offset-4 transition-colors duration-300 text-xs font-medium">
-                    {settings?.contactEmail || "connect@upmarkmedia.in"}
-                  </a>
-                )}
-              </div>
-            )}
+            {/* Mobile: third row. Hidden on desktop where Get in touch is under Connect. */}
+            <div className="col-span-2 lg:hidden">
+              <GetInTouchSection settings={settings} hasContactInfo={hasContactInfo} />
+            </div>
           </div>
 
           <div className="pt-2 sm:pt-3 border-t border-white/5 flex flex-col sm:flex-row justify-between items-center gap-2 safe-bottom">
