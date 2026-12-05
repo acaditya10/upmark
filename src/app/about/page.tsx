@@ -39,6 +39,7 @@ export default async function AboutPage() {
   const aboutDescription = settings?.aboutDescription ?? "Founded on the belief that modern marketing must be fast, precise and measurable, Upmark brings together strategists, creatives, producers and performance marketers who operate as one integrated team.\n\nWhen your strategist sits next to your editor, your performance data informs your creative, and your content team understands your media budget — the work gets sharper. We&apos;re not a collection of specialists working in parallel. We&apos;re a single, integrated team where every discipline makes every other one better. That&apos;s the Upmark advantage.";
   const ctaTitle = settings?.ctaTitle ?? "Ready to build your <span class=\"bg-clip-text text-transparent bg-gradient-to-r from-accent-blue to-blue-400\">marketing system?</span>";
   const ctaDescription = settings?.ctaDescription ?? "Let&apos;s talk about how Upmark can help you scale.";
+  const coreTeamTitle = settings?.coreTeamTitle?.trim() || "Core team";
 
   const pageVisible = show("about");
   const teamVisible = show("aboutTeam") && teamMembers.length > 0;
@@ -64,7 +65,7 @@ export default async function AboutPage() {
           <div className="relative z-10 container mx-auto px-4 sm:px-6 py-10 sm:py-16">
             <div className="flex flex-col lg:flex-row items-center gap-10 lg:gap-14">
               <div className="w-full lg:w-[55%]">
-                <TeamCarousel items={teamMembers} accentColor="gold" />
+                <TeamCarousel items={teamMembers} accentColor="gold" title={coreTeamTitle} />
               </div>
               <div className="w-full lg:w-[45%] text-left">
                 <ParsedHeading text={ctaTitle} as="h2" className="text-3xl sm:text-4xl md:text-5xl font-black font-heading text-white tracking-tight mb-6 sm:mb-8 uppercase" highlight="white" />

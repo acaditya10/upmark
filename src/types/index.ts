@@ -270,6 +270,8 @@ export interface SiteSettings {
   aboutDescription?: string;
   ctaTitle?: string;
   ctaDescription?: string;
+  /** About Us CTA team-section title. Defaults to "Core team". */
+  coreTeamTitle?: string;
   teamMembers?: TeamMember[];
   // Legal pages
   privacyContent?: LegalPage;

@@ -52,6 +52,7 @@ export default function AboutPageSettings() {
   const [aboutDescription, setAboutDescription] = useState("");
   const [ctaTitle, setCtaTitle] = useState("");
   const [ctaDescription, setCtaDescription] = useState("");
+  const [coreTeamTitle, setCoreTeamTitle] = useState("Core team");
   const [seo, setSeo] = useState<SeoPageConfig>(ABOUT_SEO_DEFAULTS);
   const [visibility, setVisibility] = useState<PageVisibility>({});
 
@@ -68,6 +69,7 @@ export default function AboutPageSettings() {
           if (data.aboutDescription) setAboutDescription(data.aboutDescription);
           if (data.ctaTitle) setCtaTitle(data.ctaTitle);
           if (data.ctaDescription) setCtaDescription(data.ctaDescription);
+          setCoreTeamTitle(data.coreTeamTitle ?? "Core team");
           if (data.seo?.about) setSeo({ ...ABOUT_SEO_DEFAULTS, ...data.seo.about });
           if (data.visibility) setVisibility(data.visibility);
         }
@@ -97,6 +99,7 @@ export default function AboutPageSettings() {
         aboutDescription: aboutDescription || undefined,
         ctaTitle: ctaTitle || undefined,
         ctaDescription: ctaDescription || undefined,
+        coreTeamTitle: coreTeamTitle || undefined,
         visibility,
         seo: { about: seo },
       });
@@ -228,6 +231,7 @@ export default function AboutPageSettings() {
           <div>
             <h3 className="text-md font-semibold text-primary-text mb-3">CTA Section</h3>
             <div className="flex flex-col gap-3">
+              <input value={coreTeamTitle} onChange={(e) => setCoreTeamTitle(e.target.value)} placeholder="Core team title" className={inputClass} />
               <input value={ctaTitle} onChange={(e) => setCtaTitle(e.target.value)} placeholder='Title (e.g. "Ready to build your marketing system?")' className={inputClass} />
               <textarea value={ctaDescription} onChange={(e) => setCtaDescription(e.target.value)} placeholder="CTA description" className={`${inputClass} resize-none`} rows={2} />
             </div>

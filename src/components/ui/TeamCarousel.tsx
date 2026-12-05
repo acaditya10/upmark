@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useSyncExternalStore } from "react";
 import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
 import { X, Users, ChevronLeft, ChevronRight } from "lucide-react";
@@ -16,17 +16,53 @@ interface AboutCardItem {
 interface TeamCarouselProps {
   items: AboutCardItem[];
   accentColor: "blue" | "gold";
+  title?: string;
 }
 
 const VISIBLE_COUNT = 3;
+const MOBILE_VISIBLE_COUNT = 2;
+const MOBILE_QUERY = "(max-width: 1023px)";
+const AUTO_ADVANCE_MS = 3000;
 
-export function TeamCarousel({ items, accentColor }: TeamCarouselProps) {
+function subscribeToMobileQuery(onStoreChange: () => void) {
+  const mediaQueryList = window.matchMedia(MOBILE_QUERY);
+  mediaQueryList.addEventListener("change", onStoreChange);
+  return () => mediaQueryList.removeEventListener("change", onStoreChange);
+}
+
+function getVisibleCountSnapshot() {
+  return window.matchMedia(MOBILE_QUERY).matches ? MOBILE_VISIBLE_COUNT : VISIBLE_COUNT;
+}
+
+function getVisibleCountServerSnapshot() {
+  return VISIBLE_COUNT;
+}
+
+export function TeamCarousel({ items, accentColor, title }: TeamCarouselProps) {
   const [selected, setSelected] = useState<AboutCardItem | null>(null);
   const [modalOpen, setModalOpen] = useState(false);
   const [startIndex, setStartIndex] = useState(0);
 
-  const maxStart = Math.max(0, items.length - VISIBLE_COUNT);
-  const showArrows = items.length > VISIBLE_COUNT;
+  const visibleCount = useSyncExternalStore(
+    subscribeToMobileQuery,
+    getVisibleCountSnapshot,
+    getVisibleCountServerSnapshot
+  );
+
+  const maxStart = Math.max(0, items.length - visibleCount);
+  const currentStart = Math.min(startIndex, maxStart);
+  const showArrows = items.length > visibleCount;
+  const visibleItems = items.slice(currentStart, currentStart + visibleCount);
+
+  // On mobile, show two cards first, then reveal the third after 3 seconds.
+  useEffect(() => {
+    if (visibleCount !== MOBILE_VISIBLE_COUNT) return;
+    if (currentStart !== 0) return;
+    if (maxStart < 1) return;
+
+    const timer = window.setTimeout(() => setStartIndex(1), AUTO_ADVANCE_MS);
+    return () => window.clearTimeout(timer);
+  }, [currentStart, maxStart, visibleCount]);
 
   const openModal = (item: AboutCardItem) => {
     setSelected(item);
@@ -37,15 +73,19 @@ export function TeamCarousel({ items, accentColor }: TeamCarouselProps) {
     setModalOpen(false);
   };
 
-  const visibleItems = items.slice(startIndex, startIndex + VISIBLE_COUNT);
-
   return (
     <>
       <div className="w-full">
+        {title && (
+          <h3 className="mb-4 text-sm font-extrabold uppercase tracking-[0.2em] text-white/70 sm:text-base">
+            {title}
+          </h3>
+        )}
+
         <div className="grid grid-cols-2 gap-4 lg:grid-cols-3">
           {visibleItems.map((item, i) => (
             <AboutCard
-              key={startIndex + i}
+              key={`${currentStart + i}-${item.name}`}
               item={item}
               onClick={() => openModal(item)}
               accentColor={accentColor}
@@ -57,8 +97,8 @@ export function TeamCarousel({ items, accentColor }: TeamCarouselProps) {
           <div className="flex items-center justify-center gap-3 mt-5">
             <button
               type="button"
-              onClick={() => setStartIndex((i) => Math.max(0, i - 1))}
-              disabled={startIndex === 0}
+              onClick={() => setStartIndex(Math.max(0, currentStart - 1))}
+              disabled={currentStart === 0}
               aria-label="Previous team members"
               className="w-10 h-10 rounded-full border border-white/20 text-white/70 hover:text-white hover:border-white/50 disabled:opacity-30 disabled:cursor-not-allowed transition-colors flex items-center justify-center"
             >
@@ -66,8 +106,8 @@ export function TeamCarousel({ items, accentColor }: TeamCarouselProps) {
             </button>
             <button
               type="button"
-              onClick={() => setStartIndex((i) => Math.min(maxStart, i + 1))}
-              disabled={startIndex >= maxStart}
+              onClick={() => setStartIndex(Math.min(maxStart, currentStart + 1))}
+              disabled={currentStart >= maxStart}
               aria-label="Next team members"
               className="w-10 h-10 rounded-full border border-white/20 text-white/70 hover:text-white hover:border-white/50 disabled:opacity-30 disabled:cursor-not-allowed transition-colors flex items-center justify-center"
             >
