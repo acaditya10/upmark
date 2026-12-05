@@ -3,11 +3,40 @@
 import Image from "next/image";
 import React, { useState, useEffect, useRef, useCallback } from "react";
 import { ArrowRight } from "lucide-react";
+import type { LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { DynamicIcon } from "@/components/ui/DynamicIcon";
 import { useSettings } from "@/contexts/SettingsContext";
 import type { Service } from "@/types";
 import { useMobileAutoplayPause } from "./useMobileAutoplayPause";
+
+function ServiceIcon({ service, isActive }: { service: Service; isActive: boolean }) {
+  const [iconFailed, setIconFailed] = useState(false);
+  const iconUrl = service.icon_url;
+  const customIcon = (service as Service & { icon?: LucideIcon }).icon;
+  const iconName = service.icon_name?.trim() || "Check";
+  const className = `transition-colors duration-300 ${isActive ? "text-accent-gold" : "text-black/70"}`;
+  const imageClassName = `w-7 h-7 lg:w-10 lg:h-10 object-contain transition-all duration-300 ${isActive ? "opacity-100 grayscale" : "opacity-70 grayscale"}`;
+
+  if (iconUrl && !iconFailed) {
+    return (
+      // eslint-disable-next-line @next/next/no-img-element
+      <img
+        src={iconUrl}
+        alt={service.title}
+        className={imageClassName}
+        onError={() => setIconFailed(true)}
+      />
+    );
+  }
+
+  if (customIcon) {
+    const CustomIcon = customIcon;
+    return <CustomIcon size={24} className={className} />;
+  }
+
+  return <DynamicIcon name={iconName} size={24} className={className} />;
+}
 
 export function CapabilityMap({ services = [] }: { services?: Service[] }) {
   const data = services.length > 0 ? services : [];
@@ -183,7 +212,6 @@ export function CapabilityMap({ services = [] }: { services?: Service[] }) {
           {/* Nodes — plain buttons with CSS hover */}
           {data.map((svc, i) => {
             const isActive = svc.id === activeId;
-            const iconName = svc.icon_name || "Check";
 
             return (
               <div
@@ -202,20 +230,11 @@ export function CapabilityMap({ services = [] }: { services?: Service[] }) {
                   aria-label={svc.title}
                   aria-pressed={isActive}
                 >
-                  {svc.icon_url ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
-                      src={svc.icon_url}
-                      alt={svc.title}
-                      className={`w-7 h-7 lg:w-10 lg:h-10 object-contain transition-all duration-300 ${isActive ? "opacity-100 grayscale" : "opacity-70 grayscale"}`}
-                    />
-                  ) : (
-                    <DynamicIcon
-                      name={iconName}
-                      size={24}
-                      className={`transition-colors duration-300 ${isActive ? "text-accent-gold" : "text-black/70"}`}
-                    />
-                  )}
+                  <ServiceIcon
+                    key={svc.icon_url || svc.icon_name || svc.id}
+                    service={svc}
+                    isActive={isActive}
+                  />
                 </button>
                 <span className={`mt-2 text-[8px] lg:text-[10px] font-bold tracking-wider uppercase text-center leading-tight transition-colors duration-300 ${isActive ? "text-[#1a1a1a]" : "text-black/50"}`}>
                   {svc.label}
