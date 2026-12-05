@@ -18,7 +18,7 @@ interface TeamCarouselProps {
   accentColor: "blue" | "gold";
 }
 
-const VISIBLE_COUNT = 2;
+const VISIBLE_COUNT = 3;
 
 export function TeamCarousel({ items, accentColor }: TeamCarouselProps) {
   const [selected, setSelected] = useState<AboutCardItem | null>(null);
@@ -42,7 +42,7 @@ export function TeamCarousel({ items, accentColor }: TeamCarouselProps) {
   return (
     <>
       <div className="w-full">
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid grid-cols-2 gap-4 lg:grid-cols-3">
           {visibleItems.map((item, i) => (
             <AboutCard
               key={startIndex + i}
@@ -112,7 +112,7 @@ function AboutCard({
             alt={item.name}
             fill
             className="object-cover group-hover:scale-105 transition-transform duration-500"
-            sizes="(max-width: 640px) 100vw, 50vw"
+            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
           />
         ) : (
           <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-accent-blue/10 to-accent-gold/5">

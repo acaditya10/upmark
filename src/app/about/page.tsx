@@ -63,11 +63,11 @@ export default async function AboutPage() {
         <section id="team" className="graphite-grid scroll-mt-32">
           <div className="relative z-10 container mx-auto px-4 sm:px-6 py-10 sm:py-16">
             <div className="flex flex-col lg:flex-row items-center gap-10 lg:gap-14">
-              <div className="w-full lg:w-[40%]">
+              <div className="w-full lg:w-[55%]">
                 <TeamCarousel items={teamMembers} accentColor="gold" />
               </div>
-              <div className="w-full lg:w-[60%] text-left">
-                <ParsedHeading text={ctaTitle} as="h2" className="text-3xl sm:text-4xl md:text-6xl font-black font-heading text-white tracking-tight mb-6 sm:mb-8 uppercase" highlight="white" />
+              <div className="w-full lg:w-[45%] text-left">
+                <ParsedHeading text={ctaTitle} as="h2" className="text-3xl sm:text-4xl md:text-5xl font-black font-heading text-white tracking-tight mb-6 sm:mb-8 uppercase" highlight="white" />
                 <p className="text-base sm:text-xl text-white/70 mb-8 sm:mb-12 font-light max-w-2xl">
                   {ctaDescription}
                 </p>
@@ -88,7 +88,7 @@ export default async function AboutPage() {
       ) : (
         <section className="graphite-grid">
           <div className="relative z-10 py-16 sm:py-24 text-center max-w-4xl mx-auto px-4">
-            <ParsedHeading text={ctaTitle} as="h2" className="text-3xl sm:text-4xl md:text-6xl font-black font-heading text-white tracking-tight mb-6 sm:mb-8 uppercase" highlight="white" />
+            <ParsedHeading text={ctaTitle} as="h2" className="text-3xl sm:text-4xl md:text-5xl font-black font-heading text-white tracking-tight mb-6 sm:mb-8 uppercase" highlight="white" />
             <p className="text-base sm:text-xl text-white/70 mb-8 sm:mb-12 font-light max-w-2xl mx-auto">
               {ctaDescription}
             </p>
